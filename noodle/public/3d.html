@@ -63,7 +63,7 @@ button{transition:transform .12s,filter .12s}button:active{transform:scale(.95)}
 <script>
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,3));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 $('scene').appendChild(renderer.domElement);
@@ -71,7 +71,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fdcff);
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,800);
 const hemi=new THREE.HemisphereLight(0xcfefff,0x8a6b45,.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1cf,1.55);sun.position.set(45,62,30);sun.castShadow=true;
-sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;
 sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;sun.shadow.camera.far=220;sun.shadow.bias=-0.0004;sun.shadow.radius=4;scene.add(sun);
 const warm=new THREE.PointLight(0xffb45e,0,60);warm.position.set(0,8,4);scene.add(warm);
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(380,32,18),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
@@ -638,8 +638,18 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 
 // ---------- 主迴圈 ----------
 const clock=new THREE.Clock();let deliveryT=0,tlT=0;
+let fpsFrames=0,fpsTime=0,perfStep=0;
+function autoPerf(dt){fpsFrames++;fpsTime+=dt;if(fpsTime<2.5)return;
+ const fps=fpsFrames/fpsTime;fpsFrames=0;fpsTime=0;
+ if(fps<30&&perfStep<3){perfStep++;
+  renderer.setPixelRatio(perfStep===1?1.5:perfStep===2?1.25:1);
+  if(perfStep>=2)sun.castShadow=false;
+  toast('已自動調整畫質，讓畫面更順暢');}
+ else if(fps>55&&perfStep>0){perfStep--;
+  renderer.setPixelRatio(perfStep===0?Math.min(devicePixelRatio,1.8):perfStep===1?1.5:1.25);
+  sun.castShadow=true;}}
 function animate(){requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;autoPerf(dt);
  // 玩家移動（相對鏡頭方向）
  const sp=(keys.shift?13:7.5)*dt;let mx=0,mz=0;
  if(keys.w)mz-=1;if(keys.s)mz+=1;if(keys.a)mx-=1;if(keys.d)mx+=1;
