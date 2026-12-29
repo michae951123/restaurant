@@ -142,6 +142,7 @@ function submitOrder() {
           <div>
             <h1 class="font-black text-xl text-gray-900 tracking-wide">巷口傳奇麵食館</h1>
             <p class="text-xs text-gray-500">巷弄間的美味傳說 · 匠心手作</p>
+            <p class="text-xs text-orange-600 mt-0.5">地址／營業時間：待我補充 · 線上點餐為課程示範</p>
           </div>
         </div>
         
@@ -207,7 +208,7 @@ function submitOrder() {
                 <div>
                   <h4 class="font-bold text-gray-800">{{ item.name }}</h4>
                   <p class="text-xs text-gray-500 mt-0.5">
-                    {{ item.options.portion }} / {{ item.options.noodle }} / {{ item.options.spicy }}
+                    {{ [item.options.portion, item.options.noodle, item.options.spicy, item.options.ice, item.options.sugar].filter(Boolean).join(' / ') }}
                   </p>
                   <p v-if="item.options.note" class="text-xs text-orange-600 font-medium mt-1">
                     備註：{{ item.options.note }}
@@ -254,7 +255,7 @@ function submitOrder() {
           ✓
         </div>
         <h3 class="text-xl font-black text-gray-800">下單成功！</h3>
-        <p class="text-xs text-gray-500 mt-1">廚房已收到您的點餐，請稍後片刻</p>
+        <p class="text-xs text-gray-500 mt-1">示範訂單已建立（未真的傳送店家），請稍後片刻</p>
 
         <!-- 取餐號碼牌 -->
         <div class="my-5 py-3 bg-orange-50 rounded-2xl border border-orange-200">
