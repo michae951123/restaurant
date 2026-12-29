@@ -21,6 +21,10 @@
     <a href="./" class="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white">🛒 去點餐</a>
     <button id="btn-inside" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-white">🚪 進店裡</button>
     <button id="btn-outside" class="rounded-xl bg-white border border-orange-200 px-3 py-2 text-xs font-bold text-slate-700">⌂ 回店外</button>
+    <button id="btn-cart" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white">🧺 購物車 <span id="cart-count">0</span></button>
+    <button id="btn-music" class="rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-white">🎵 音樂</button>
+    <button id="btn-rain" class="rounded-xl bg-sky-600 px-3 py-2 text-xs font-bold text-white">🌧️ 下雨</button>
+    <button id="btn-shot" class="rounded-xl bg-slate-700 px-3 py-2 text-xs font-bold text-white">📸 截圖</button>
     <button id="btn-night" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white">🌙 夜晚模式</button>
   </div>
 </header>
@@ -38,10 +42,25 @@
     <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🍱 手工滷豆干</span><b class="text-rose-600">35</b></div>
     <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🥤 古早味紅茶</span><b class="text-rose-600">30</b></div>
   </div>
+  <div id="cart-box" class="mt-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-sm">
+    <div class="flex justify-between font-bold"><span>🧺 3D 購物車</span><span id="cart-total" class="text-rose-600">NT$ 0</span></div>
+    <div id="cart-items" class="mt-2 text-xs text-slate-600">還沒加餐點，點下面按鈕加入。</div>
+    <div class="mt-3 grid grid-cols-3 gap-2">
+      <button data-add="招牌紅燒牛肉麵|160" class="add-btn rounded-xl bg-white border border-orange-200 px-2 py-2 text-xs font-bold">+ 紅燒 160</button>
+      <button data-add="清燉牛肉麵|165" class="add-btn rounded-xl bg-white border border-orange-200 px-2 py-2 text-xs font-bold">+ 清燉 165</button>
+      <button data-add="榨菜肉絲麵|90" class="add-btn rounded-xl bg-white border border-orange-200 px-2 py-2 text-xs font-bold">+ 榨菜 90</button>
+      <button data-add="黃金泡菜|45" class="add-btn rounded-xl bg-white border border-orange-200 px-2 py-2 text-xs font-bold">+ 泡菜 45</button>
+      <button data-add="手工滷豆干|35" class="add-btn rounded-xl bg-white border border-orange-200 px-2 py-2 text-xs font-bold">+ 豆干 35</button>
+      <button data-add="古早味紅茶|30" class="add-btn rounded-xl bg-white border border-orange-200 px-2 py-2 text-xs font-bold">+ 紅茶 30</button>
+    </div>
+    <button id="btn-checkout" class="mt-3 w-full rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-bold text-white">送出示範訂單</button>
+    <p id="order-msg" class="mt-2 text-xs font-bold text-emerald-700"></p>
+  </div>
   <a href="./" class="mt-4 block rounded-xl bg-rose-600 px-3 py-2.5 text-center text-sm font-bold text-white">開始點餐 →</a>
   <p class="mt-3 text-xs text-slate-500">地址／營業時間：待我補充</p>
 </div>
 
+<div id="joystick" class="fixed bottom-16 left-4 z-20 h-28 w-28 rounded-full bg-slate-900/35 border border-white/50 backdrop-blur touch-none sm:hidden"><div id="stick" class="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/90 shadow"></div></div>
 <div class="fixed bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-900/85 text-white px-4 py-2 text-xs whitespace-nowrap">拖曳看店面 · 點紅色招牌或菜單牌開菜單</div>
 
 <script>
@@ -137,9 +156,48 @@ document.getElementById('btn-outside').onclick=()=>{setView(0,.48,30,new THREE.V
 let night=false;
 document.getElementById('btn-night').onclick=e=>{night=!night;scene.background.set(night?0x0f172a:0xbae6fd);scene.fog.color.set(night?0x0f172a:0xbae6fd);sun.intensity=night?.25:1.15;lampLight.intensity=night?1.6:0;lanterns.forEach(l=>l.material.emissiveIntensity=night?1.6:.55);e.target.textContent=night?'☀️ 白天模式':'🌙 夜晚模式';};
 
+
+// neighboring shops, kitchen, chef, customers
+function neighbor(x,c,name){box(11,6,9,c,x,3,-4);const r=new THREE.Mesh(new THREE.ConeGeometry(8,3,4),mat(0x475569));r.position.set(x,7.5,-4);r.rotation.y=Math.PI/4;r.scale.z=.7;r.castShadow=true;scene.add(r);box(7,1.4,.3,0xffffff,x,5.4,.65);box(3.4,2.6,.18,0xbae6fd,x-2,2.6,.62);box(2,3.6,.22,0x334155,x+2.6,1.8,.62);}
+neighbor(-16,0xfde68a); neighbor(16,0xbfdbfe);
+const pot=cyl(1.15,1,1.2,0x94a3b8,-6.5,1.15,-6.2); cyl(1.05,1.05,.12,0x92400e,-6.5,1.82,-6.2);
+for(let i=0;i<12;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.6}));p.position.set(-6.5+(Math.random()-.5)*.8,2.1+i*.24,-6.2+(Math.random()-.5)*.8);scene.add(p);steam.push(p);}
+function person(x,z,shirt,hat){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cyl(.4,.48,1.05,shirt,0,1.05,0,g);const h=new THREE.Mesh(new THREE.SphereGeometry(.4,18,14),mat(0xfbbf9d));h.position.y=1.92;h.castShadow=true;g.add(h);if(hat)box(.78,.22,.78,hat,0,2.3,0,g);return g;}
+const chef=person(-6.5,-7.6,0xffffff,0xffffff);
+const customers=[person(-13,9,0x22c55e),person(12,10,0xa855f7),person(6,12,0xf97316)];
+// rain
+const rainGeo=new THREE.BufferGeometry(),rainPos=new Float32Array(900*3);
+for(let i=0;i<900;i++){rainPos[i*3]=(Math.random()-.5)*55;rainPos[i*3+1]=Math.random()*22;rainPos[i*3+2]=(Math.random()-.5)*40+4;}
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0x7dd3fc,size:.14,transparent:true,opacity:.75}));rain.visible=false;scene.add(rain);
+// cart
+const cart=[];const fmt=n=>'NT$ '+n;
+function renderCart(){const total=cart.reduce((a,i)=>a+i.price*i.qty,0),count=cart.reduce((a,i)=>a+i.qty,0);
+ document.getElementById('cart-count').textContent=count;document.getElementById('cart-total').textContent=fmt(total);
+ document.getElementById('cart-items').innerHTML=cart.length?cart.map(i=>`<div class="flex justify-between py-1"><span>${i.name} x${i.qty}</span><b>${fmt(i.price*i.qty)}</b></div>`).join(''):'還沒加餐點，點下面按鈕加入。';}
+document.querySelectorAll('.add-btn').forEach(b=>b.onclick=()=>{const [name,price]=b.dataset.add.split('|');const f=cart.find(i=>i.name===name);f?f.qty++:cart.push({name,price:+price,qty:1});renderCart();openPanel();});
+document.getElementById('btn-cart').onclick=openPanel;
+document.getElementById('btn-checkout').onclick=()=>{if(!cart.length){document.getElementById('order-msg').textContent='購物車是空的，先加一碗麵吧。';return;}
+ const total=cart.reduce((a,i)=>a+i.price*i.qty,0);document.getElementById('order-msg').textContent='示範訂單完成！取餐號碼 A-'+Math.floor(100+Math.random()*900)+'，合計 '+fmt(total)+'（未真的傳送店家）';cart.length=0;renderCart();};
+// music (simple WebAudio loop)
+let audio=null,musicTimer=null;
+document.getElementById('btn-music').onclick=e=>{if(musicTimer){clearInterval(musicTimer);musicTimer=null;e.target.textContent='🎵 音樂';return;}
+ audio=audio||new (window.AudioContext||window.webkitAudioContext)();const notes=[523,587,659,784,659,587];let ni=0;
+ const play=()=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=notes[ni++%notes.length];o.type='sine';g.gain.setValueAtTime(.06,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.42);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.45);};
+ play();musicTimer=setInterval(play,460);e.target.textContent='⏸ 停音樂';};
+document.getElementById('btn-rain').onclick=e=>{rain.visible=!rain.visible;e.target.textContent=rain.visible?'☀️ 停雨':'🌧️ 下雨';};
+document.getElementById('btn-shot').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='巷口傳奇3D麵店.png';a.href=renderer.domElement.toDataURL('image/png');a.click();};
+// joystick
+const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyVec={x:0,y:0};
+joy.addEventListener('pointermove',e=>{if(e.buttons!==1)return;const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joyVec={x:Math.cos(a)*m/38,y:Math.sin(a)*m/38};stick.style.transform=`translate(calc(-50% + ${Math.cos(a)*m}px),calc(-50% + ${Math.sin(a)*m}px))`;});
+joy.addEventListener('pointerup',()=>{joyVec={x:0,y:0};stick.style.transform='translate(-50%,-50%)';});
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
+  avatar.position.x+=joyVec.x*sp; avatar.position.z+=joyVec.y*sp;
+  customers.forEach((c,i)=>{c.position.x+=Math.sin(t*.45+i*2.1)*dt*1.1;c.position.y=Math.abs(Math.sin(t*5+i))*.06;c.rotation.y=Math.sin(t*.45+i*2.1)>0?Math.PI/2:-Math.PI/2;});
+  chef.position.y=Math.abs(Math.sin(t*3))*.05; sign.material.emissiveIntensity=.7+Math.sin(t*2.4)*.25;
+  if(rain.visible){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*17;if(y<0)y=22;a.setY(i,y);}a.needsUpdate=true;}
   avatar.position.x=Math.max(-16,Math.min(16,avatar.position.x)); avatar.position.z=Math.max(-7,Math.min(13,avatar.position.z));
   steam.forEach((p,i)=>{p.position.y+=dt*.55;p.material.opacity=.55-((p.position.y-1.7)%1.4)*.3;if(p.position.y>3.1)p.position.y=1.7;});
   lanterns.forEach((l,i)=>{l.rotation.z=Math.sin(t*1.6+i)*.08;});
