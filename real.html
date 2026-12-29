@@ -18,7 +18,7 @@
 <div id="loading"><div style="font-size:64px">🍜</div><div>真實感最佳版載入中…</div></div>
 <div id="app"></div>
 <div id="ui"><h1>🍜 巷口傳奇 · 真實感最佳版</h1>
-<p>新架構：Three.js 模組版＋真人 3D 模型＋PBR 材質＋環境光＋輝光後製。拖曳旋轉、滾輪縮放、WASD 走動，鏡頭跟隨玩家。</p>
+<p>新架構：Three.js 模組版＋PBR 材質＋環境光＋輝光後製。拖曳旋轉、滾輪縮放、WASD 走動，鏡頭跟隨玩家。</p>
 <div class="row"><button id="btn-day">🌙 切換夜晚</button><a href="./3d.html">回城市模擬器</a><a href="./">回點餐</a></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -27,8 +27,6 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -157,30 +155,8 @@ function person(x,z,shirt=0x2563eb,skin=0xf2c49b,parent=scene){
  [-.11,.11].forEach(o=>sph(.035,0x1f2937,o,2.14,.29,g));
  sph(.045,0xe8a87c,0,2.03,.3,g);box(.13,.03,.02,0xa34d12,0,1.93,.3,g);
  return g;}
-const avatar=new THREE.Group();avatar.position.set(0,0,13.5);scene.add(avatar);
-const fallbackAvatar=person(0,0,0xc81e1e,0xf2c49b,avatar);
-const mixers=[];let avatarActions={},avatarState='';
-const gltfLoader=new GLTFLoader();
-function loadHuman(url,parent,scale=1.18){
- gltfLoader.load(url,gltf=>{const model=SkeletonUtils.clone(gltf.scene);
-  model.scale.setScalar(scale);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
-   const mats=Array.isArray(o.material)?o.material:[o.material];
-   mats.forEach(m=>{if(m){m.envMapIntensity=1.6;
-    if(m.emissive&&m.map){m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.38;}
-    m.needsUpdate=true;}});}});
-  parent.add(model);
-  const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);
-  const actions={};gltf.animations.forEach(clip=>actions[clip.name.toLowerCase()]=mixer.clipAction(clip));
-  const idle=actions.idle||Object.values(actions)[0];
-  if(idle){idle.play();}
-  parent.children.forEach(ch=>{if(ch!==model)ch.visible=false;});
-  if(parent===avatar){avatarActions=actions;avatarState='idle';}
- },undefined,err=>console.warn('真人模型載入失敗，保留備援人物',err));}
-loadHuman('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Soldier.glb',avatar);
-for(let i=0;i<4;i++){const holder=new THREE.Group();
- holder.position.set(3.4-i*.4,0,9.8+i*1.7);holder.rotation.y=Math.PI;scene.add(holder);
- person(0,0,[0xec4899,0x22c55e,0xf59e0b,0x3b82f6][i],0xf2c49b,holder);
- loadHuman('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Soldier.glb',holder,1.12);}
+const avatar=person(0,13.5,0xc81e1e);
+for(let i=0;i<4;i++)person(3.4-i*.4,9.8+i*1.7,[0xec4899,0x22c55e,0xf59e0b,0x3b82f6][i]);
 
 // ---------- 勤益科大 ----------
 function building(x,z,w,h,d,c,name){box(w,h,d,P({map:concreteTex,color:c,roughness:.92}),x,h/2,z);
@@ -270,10 +246,7 @@ function animate(){requestAnimationFrame(animate);
   const sin=Math.sin(yaw),cos=Math.cos(yaw),sp=7.5*dt;
   avatar.position.x+=(mx*cos-mz*sin)*sp;avatar.position.z+=(mz*cos+mx*sin)*sp;
   avatar.rotation.y=Math.atan2(mx*cos-mz*sin,mz*cos+mx*sin);
-  if(avatarActions.walk&&avatarState!=='walk'){avatarActions.idle&&avatarActions.idle.fadeOut(.18);
-   avatarActions.walk.reset().fadeIn(.18).play();avatarState='walk';}}
- else{if(avatarActions.idle&&avatarState!=='idle'){avatarActions.walk&&avatarActions.walk.fadeOut(.18);
-   avatarActions.idle.reset().fadeIn(.18).play();avatarState='idle';}}
+  avatar.position.y=Math.abs(Math.sin(t*11))*.09;}else avatar.position.y=0;
  avatar.position.x=Math.max(-88,Math.min(92,avatar.position.x));
  avatar.position.z=Math.max(-96,Math.min(40,avatar.position.z));
  if(follow)target.lerp(new THREE.Vector3(avatar.position.x,2.6,avatar.position.z),.1);
@@ -289,7 +262,6 @@ function animate(){requestAnimationFrame(animate);
   bd.w1.rotation.z=f;bd.w2.rotation.z=-f;if(bd.b.position.x>120)bd.b.position.x=-120;});
  cars.forEach(c=>{c.g.position.x+=c.dir*c.speed*dt;
   if(c.g.position.x>96)c.g.position.x=-96;if(c.g.position.x<-96)c.g.position.x=96;});
- mixers.forEach(m=>m.update(dt));
  composer.render();}
 animate();
 setTimeout(()=>document.getElementById('loading').remove(),700);
