@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巷口傳奇麵食館 3D 麵店</title>
+<meta name="description" content="巷口傳奇麵食館 3D 互動麵店：逛店面、看菜單、點牛肉麵。">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Noto Sans TC",sans-serif}canvas{display:block}.label{position:absolute;transform:translate(-50%,-100%);background:rgba(124,45,18,.92);color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}</style>
+</head>
+<body class="bg-orange-50">
+<div id="scene" class="fixed inset-0"></div>
+<div id="labels" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+<header class="fixed top-3 left-3 z-20 max-w-[calc(100vw-1.5rem)] rounded-3xl bg-white/92 backdrop-blur border border-orange-200 shadow-xl p-4">
+  <h1 class="text-xl font-black text-slate-900">🍜 巷口傳奇麵食館</h1>
+  <p class="text-xs text-slate-500 mt-1">3D 麵店 · 拖曳旋轉 · 滾輪縮放 · WASD 走動 · 點店面或菜單牌</p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <button id="btn-menu" class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white">📋 看菜單</button>
+    <a href="./" class="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white">🛒 去點餐</a>
+    <button id="btn-inside" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-white">🚪 進店裡</button>
+    <button id="btn-outside" class="rounded-xl bg-white border border-orange-200 px-3 py-2 text-xs font-bold text-slate-700">⌂ 回店外</button>
+    <button id="btn-night" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white">🌙 夜晚模式</button>
+  </div>
+</header>
+
+<div id="panel" class="fixed right-3 top-3 z-20 hidden w-[min(360px,calc(100vw-1.5rem))] rounded-3xl bg-white/95 backdrop-blur border border-orange-200 shadow-2xl p-5">
+  <div class="flex justify-between items-start gap-3">
+    <div><h2 class="font-black text-lg">今日菜單</h2><p class="text-xs text-slate-500">點餐請到點餐網站，大碗 +NT$20</p></div>
+    <button id="btn-close" class="h-9 w-9 rounded-full bg-orange-100 font-bold" aria-label="關閉菜單">✕</button>
+  </div>
+  <div class="mt-4 space-y-2 text-sm">
+    <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🥩 招牌紅燒牛肉麵<br><small class="text-slate-500">72 小時紅燒湯頭，半筋半肉</small></span><b class="text-rose-600">160</b></div>
+    <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🍲 清燉牛肉麵<br><small class="text-slate-500">牛大骨清燉，清甜不膩</small></span><b class="text-rose-600">165</b></div>
+    <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🍜 榨菜肉絲麵</span><b class="text-rose-600">90</b></div>
+    <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🥬 黃金泡菜</span><b class="text-rose-600">45</b></div>
+    <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🍱 手工滷豆干</span><b class="text-rose-600">35</b></div>
+    <div class="flex justify-between rounded-2xl bg-orange-50 p-3"><span>🥤 古早味紅茶</span><b class="text-rose-600">30</b></div>
+  </div>
+  <a href="./" class="mt-4 block rounded-xl bg-rose-600 px-3 py-2.5 text-center text-sm font-bold text-white">開始點餐 →</a>
+  <p class="mt-3 text-xs text-slate-500">地址／營業時間：待我補充</p>
+</div>
+
+<div class="fixed bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full bg-slate-900/85 text-white px-4 py-2 text-xs whitespace-nowrap">拖曳看店面 · 點紅色招牌或菜單牌開菜單</div>
+
+<script>
+const container=document.getElementById('scene');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xbae6fd); scene.fog=new THREE.Fog(0xbae6fd,45,95);
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; container.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a5a33,.95));
+const sun=new THREE.DirectionalLight(0xffffff,1.15); sun.position.set(18,28,14); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
+const lampLight=new THREE.PointLight(0xffb020,0,30); lampLight.position.set(0,6,6); scene.add(lampLight);
+
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function box(w,h,d,c,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function cyl(rt,rb,h,c,x,y,z,parent=scene,seg=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+
+// ground / street / sidewalk
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,70),mat(0x86c06c)); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+box(70,.12,13,0x475569,0,.06,15); box(70,.18,6,0xd6c7b2,0,.09,6.2);
+for(let x=-30;x<=30;x+=6) box(3,.03,.35,0xfde68a,x,.14,15);
+
+// shop
+const shop=new THREE.Group(); shop.name='shop'; scene.add(shop);
+box(18,7,11,0xfff7ed,0,3.5,-3,shop);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(13,4,4),mat(0xb91c1c)); roof.position.set(0,9,-3); roof.rotation.y=Math.PI/4; roof.scale.z=.72; roof.castShadow=true; shop.add(roof);
+box(18.4,.7,11.4,0x7c2d12,0,7.1,-3,shop);
+// sign with text
+const sc=document.createElement('canvas'); sc.width=1024; sc.height=160; const sx=sc.getContext('2d');
+sx.fillStyle='#dc2626'; sx.fillRect(0,0,1024,160); sx.fillStyle='#fff'; sx.font='900 82px "Noto Sans TC",sans-serif'; sx.textAlign='center'; sx.textBaseline='middle'; sx.fillText('🍜 巷口傳奇麵食館',512,84);
+const sign=new THREE.Mesh(new THREE.BoxGeometry(13,2,.35),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(sc),emissive:0x450a0a})); sign.position.set(0,6.1,2.75); sign.name='sign'; shop.add(sign);
+// windows, door, awning
+[-5.5,5.5].forEach(x=>{box(4.6,3,.18,0x7dd3fc,x,3.2,2.58,shop); box(4.9,.25,.25,0x7c2d12,x,4.85,2.65,shop);});
+box(2.6,4.4,.25,0x92400e,0,2.2,2.6,shop); cyl(.09,.09,.18,0xfbbf24,.85,2.2,2.85,shop);
+const awn=box(16,.25,3.4,0xf97316,0,5,4,shop); awn.rotation.x=.22;
+for(let x=-7;x<=7;x+=2) box(.9,.28,3.45,x%4?0xfff7ed:0xf97316,x,5.02,4,shop).rotation.x=.22;
+// lanterns
+const lanterns=[];
+[-7,-3.5,0,3.5,7].forEach(x=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.55,20,16),new THREE.MeshStandardMaterial({color:0xef4444,emissive:0x7f1d1d}));l.position.set(x,4.35,5.4);l.scale.y=1.15;scene.add(l);lanterns.push(l);cyl(.03,.03,.8,0x78350f,x,5.05,5.4);});
+
+// menu board
+const board=new THREE.Group(); board.position.set(8.5,0,6); board.rotation.y=-.35; board.name='menu-board'; scene.add(board);
+box(2.6,3.6,.18,0x78350f,0,2,0,board);
+const mc=document.createElement('canvas'); mc.width=512; mc.height=720; const mx=mc.getContext('2d');
+mx.fillStyle='#fff7ed';mx.fillRect(0,0,512,720);mx.fillStyle='#dc2626';mx.font='900 58px "Noto Sans TC",sans-serif';mx.textAlign='center';mx.fillText('今日菜單',256,80);
+mx.fillStyle='#334155';mx.font='700 42px "Noto Sans TC",sans-serif';mx.textAlign='left';
+[['紅燒牛肉麵','160'],['清燉牛肉麵','165'],['榨菜肉絲麵','90'],['黃金泡菜','45'],['古早味紅茶','30']].forEach((r,i)=>{mx.fillText(r[0],45,190+i*95);mx.textAlign='right';mx.fillStyle='#e11d48';mx.fillText(r[1],465,190+i*95);mx.textAlign='left';mx.fillStyle='#334155';});
+const boardFace=new THREE.Mesh(new THREE.PlaneGeometry(2.35,3.3),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(mc)}));boardFace.position.set(0,2,.11);boardFace.name='menu-face';board.add(boardFace);
+box(.18,1.2,.18,0x78350f,-.9,.6,0,board);box(.18,1.2,.18,0x78350f,.9,.6,0,board);
+
+// tables, chairs, bowls
+const steam=[];
+function table(x,z){
+  cyl(1.15,1.15,.16,0xb45309,x,1.05,z); cyl(.12,.16,1,0x78350f,x,.5,z);
+  [[-1.6,0],[1.6,0],[0,-1.6],[0,1.6]].forEach(o=>{box(.75,.12,.75,0x92400e,x+o[0],.62,z+o[1]);box(.75,.8,.12,0x92400e,x+o[0],1.05,z+o[1]+(o[1]?Math.sign(o[1])*.32:0));});
+  const bowl=cyl(.48,.28,.32,0xffffff,x,1.3,z); cyl(.42,.42,.06,0xb45309,x,1.48,z);
+  for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55}));p.position.set(x+(Math.random()-.5)*.35,1.7+i*.22,z+(Math.random()-.5)*.35);scene.add(p);steam.push(p);}
+}
+table(-5,5.2); table(4.8,5.2); table(-1.5,-2.5); table(4,-3.5);
+// counter inside
+box(9,1.25,1.4,0x92400e,-2,.65,-7); box(9.3,.18,1.7,0xfde68a,-2,1.35,-7);
+for(let x=-5.5;x<=1.5;x+=1.4){cyl(.32,.2,.22,0xffffff,x,1.56,-7);cyl(.27,.27,.04,0xb45309,x,1.69,-7);}
+// trees + scooter-ish blocks
+[[-14,4],[14,3],[-16,-7],[16,-8]].forEach(p=>{cyl(.28,.38,2.6,0x78350f,p[0],1.3,p[1]);const t=new THREE.Mesh(new THREE.SphereGeometry(2.1,20,16),mat(0x22c55e));t.position.set(p[0],4,p[1]);t.castShadow=true;scene.add(t);});
+box(2.4,.7,.8,0x0ea5e9,-10,.75,10); cyl(.42,.42,.25,0x111827,-11,.42,10).rotation.x=Math.PI/2; cyl(.42,.42,.25,0x111827,-9,.42,10).rotation.x=Math.PI/2;
+
+// avatar
+const avatar=new THREE.Group(); avatar.position.set(0,0,11); scene.add(avatar);
+cyl(.42,.5,1.05,0x2563eb,0,1.05,0,avatar); const head=new THREE.Mesh(new THREE.SphereGeometry(.42,20,16),mat(0xfbbf9d));head.position.y=1.95;head.castShadow=true;avatar.add(head);
+box(.75,.18,.75,0xdc2626,0,2.32,0,avatar);
+
+// labels
+const labelData=[['🍜 巷口傳奇',new THREE.Vector3(0,8.2,2.8)],['📋 今日菜單',new THREE.Vector3(8.5,4.4,6)],['🪑 戶外座位',new THREE.Vector3(-5,2.6,5.2)]];
+const labelEls=labelData.map(d=>{const e=document.createElement('div');e.className='label';e.textContent=d[0];document.getElementById('labels').appendChild(e);return e;});
+
+// camera control
+let yaw=.0,pitch=.48,dist=30,target=new THREE.Vector3(0,2.5,1),dragging=false,lx=0,ly=0,moved=0;
+function setView(y,p,d,t){yaw=y;pitch=p;dist=d;target.copy(t);}
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=0;lx=e.clientX;ly=e.clientY;});
+addEventListener('pointerup',e=>{if(dragging&&moved<6)pick(e);dragging=false;});
+addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.006;pitch=Math.max(.12,Math.min(1.25,pitch+dy*.005));lx=e.clientX;ly=e.clientY;});
+addEventListener('wheel',e=>{dist=Math.max(10,Math.min(48,dist+e.deltaY*.02));},{passive:true});
+const keys={}; addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true); addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function pick(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects([sign,boardFace,...shop.children],true);
+  if(hits.length) openPanel();}
+const panel=document.getElementById('panel');
+function openPanel(){panel.classList.remove('hidden');}
+document.getElementById('btn-menu').onclick=openPanel;
+document.getElementById('btn-close').onclick=()=>panel.classList.add('hidden');
+document.getElementById('btn-inside').onclick=()=>{setView(0,.34,15,new THREE.Vector3(0,1.8,-4));avatar.position.set(0,0,0);};
+document.getElementById('btn-outside').onclick=()=>{setView(0,.48,30,new THREE.Vector3(0,2.5,1));avatar.position.set(0,0,11);};
+let night=false;
+document.getElementById('btn-night').onclick=e=>{night=!night;scene.background.set(night?0x0f172a:0xbae6fd);scene.fog.color.set(night?0x0f172a:0xbae6fd);sun.intensity=night?.25:1.15;lampLight.intensity=night?1.6:0;lanterns.forEach(l=>l.material.emissiveIntensity=night?1.6:.55);e.target.textContent=night?'☀️ 白天模式':'🌙 夜晚模式';};
+
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
+  avatar.position.x=Math.max(-16,Math.min(16,avatar.position.x)); avatar.position.z=Math.max(-7,Math.min(13,avatar.position.z));
+  steam.forEach((p,i)=>{p.position.y+=dt*.55;p.material.opacity=.55-((p.position.y-1.7)%1.4)*.3;if(p.position.y>3.1)p.position.y=1.7;});
+  lanterns.forEach((l,i)=>{l.rotation.z=Math.sin(t*1.6+i)*.08;});
+  camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*dist,target.y+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+  camera.lookAt(target);
+  labelData.forEach((d,i)=>{const v=d[1].clone().project(camera);labelEls[i].style.left=((v.x*.5+.5)*innerWidth)+'px';labelEls[i].style.top=((-v.y*.5+.5)*innerHeight)+'px';labelEls[i].style.display=v.z<1?'block':'none';});
+  renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
