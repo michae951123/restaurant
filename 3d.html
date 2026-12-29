@@ -50,6 +50,7 @@ header.collapsed{padding:.55rem .8rem!important}
     <button data-place="park" class="place-btn rounded-xl bg-green-700 px-3 py-2 text-xs font-bold text-white">🌳 坪林公園</button>
     <button data-place="street" class="place-btn rounded-xl bg-amber-700 px-3 py-2 text-xs font-bold text-white">🛍️ 中山路商圈</button>
     <button data-place="city" class="place-btn rounded-xl bg-indigo-700 px-3 py-2 text-xs font-bold text-white">🏙️ 完整城市</button>
+    <button id="btn-enter-shop" class="hidden rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white">🚪 進入店家</button>
     <button id="btn-night" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white">🌙 夜晚模式</button>
   </div>
 </header>
@@ -504,6 +505,55 @@ for(let i=0;i<8;i++)car(CITY-60+i*16,[-45,-15,15,45][i%4]+(i%2?2.6:-2.6),cityPal
 for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(24,30+((i*11)%18),6),mat(0x64748b));m.position.set(CITY-85+i*29,12,-82);scene.add(m);
  const snow=new THREE.Mesh(new THREE.ConeGeometry(8,10,6),mat(0xffffff));snow.position.set(CITY-85+i*29,30+((i*11)%18),-82);scene.add(snow);}
 let followPlayer=false;
+
+// ===== 所有店家可進入（城市模擬器） =====
+const enterables=[
+ {x:-58,z:3,name:'☕ 巷口咖啡',type:'cafe'},{x:-44,z:3,name:'🧋 珍珠奶茶',type:'tea'},
+ {x:-30,z:3,name:'🍞 手作麵包',type:'bakery'},{x:30,z:3,name:'💊 安心藥局',type:'pharmacy'},
+ {x:44,z:3,name:'📚 巷口書店',type:'book'},{x:58,z:3,name:'🌸 花店',type:'flower'},
+ {x:CITY+15,z:11,name:'🏥 城市醫院',type:'hospital'},{x:CITY-45,z:40,name:'🚉 中央車站',type:'station'},
+ {x:CITY+45,z:-21,name:'🏫 城市高中',type:'school'}];
+let nearShop=null,insideShop=null,returnPos=null;
+const IX=320,IZ=0;let interiorGroup=null;
+function buildInterior(shop){if(interiorGroup)scene.remove(interiorGroup);interiorGroup=new THREE.Group();scene.add(interiorGroup);
+ const G=interiorGroup;
+ const floorTex=canvasTex((g,w,h)=>{g.fillStyle='#fef3c7';g.fillRect(0,0,w,h);g.strokeStyle='#e7c9a8';for(let i=0;i<=w;i+=32){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}},256,256,6,5);
+ const floor=new THREE.Mesh(new THREE.BoxGeometry(26,.3,20),new THREE.MeshStandardMaterial({map:floorTex}));floor.position.set(IX,0,IZ);floor.receiveShadow=true;G.add(floor);
+ box(26,9,.4,0xfff7ed,IX,4.5,IZ-10,G);box(.4,9,20,0xffedd5,IX-13,4.5,IZ,G);box(.4,9,20,0xffedd5,IX+13,4.5,IZ,G);
+ box(26,.4,20,0xfde68a,IX,9,IZ,G);
+ const fw=new THREE.Mesh(new THREE.PlaneGeometry(26,9),new THREE.MeshStandardMaterial({color:0xfff7ed,side:THREE.BackSide}));fw.position.set(IX,4.5,IZ+10);G.add(fw);
+ // 招牌與櫃檯
+ const c=document.createElement('canvas');c.width=900;c.height=170;const g=c.getContext('2d');g.fillStyle='#7c2d12';g.fillRect(0,0,900,170);
+ g.fillStyle='#fff';g.font='900 72px "Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(shop.name,450,88);
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(13,2.45),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c)}));sign.position.set(IX,7,IZ-9.7);G.add(sign);
+ box(14,1.6,2.4,0x92400e,IX,1,IZ-6,G);box(14.4,.25,2.8,0xfde68a,IX,1.9,IZ-6,G);
+ // 店員
+ const clerk=person(IX+3,IZ-7.8,0xdc2626);scene.remove(clerk);clerk.position.set(IX+3,0,IZ-7.8);G.add(clerk);
+ // 依類型擺設
+ const shelfColors={cafe:0x92400e,tea:0xec4899,bakery:0xf59e0b,pharmacy:0x14b8a6,book:0x3b82f6,flower:0x22c55e,hospital:0x38bdf8,station:0xf59e0b,school:0xa78bfa};
+ [-9.5,9.5].forEach(o=>{for(let lv=0;lv<3;lv++){box(5.5,.22,1.6,0xb45309,IX+o,1.4+lv*1.7,IZ-8.6,G);
+  for(let j=0;j<6;j++)box(.62,.95,.8,[shelfColors[shop.type],0xfbbf24,0xf87171,0x4ade80][j%4],IX+o-2.2+j*.88,2+lv*1.7,IZ-8.6,G);}});
+ if(['cafe','tea','bakery'].includes(shop.type)){[[-7,0],[0,1],[7,0],[-3.5,5],[3.5,5]].forEach(t=>{cyl(1.25,1.25,.18,0xffffff,IX+t[0],1.35,IZ+t[1],G);cyl(.16,.16,1.25,0x78350f,IX+t[0],.65,IZ+t[1],G);
+   cyl(.32,.24,.35,0xffffff,IX+t[0]+.45,1.62,IZ+t[1],G);});}
+ else if(shop.type==='hospital'){[-7,0,7].forEach(o=>{box(3.4,.7,6,0xe0f2fe,IX+o,.85,IZ+1,G);box(3,.5,1.4,0xffffff,IX+o,1.3,IZ-1.2,G);});}
+ else if(shop.type==='station'){for(let r=0;r<3;r++)box(16,.55,1.3,0x2563eb,IX,.75,IZ-1+r*3.2,G);}
+ else if(shop.type==='school'){for(let r=0;r<3;r++)for(let col=-1;col<=1;col++){box(3.2,.22,1.8,0xfde68a,IX+col*6,1.15,IZ-1+r*3.4,G);box(2.6,.18,1,0x92400e,IX+col*6,.65,IZ+.6+r*3.4,G);}}
+ else{[-7,0,7].forEach(o=>{box(4.6,1.15,2.2,shelfColors[shop.type],IX+o,.65,IZ+1,G);
+  for(let j=0;j<5;j++)cyl(.34,.28,.7,[0xf472b6,0xfbbf24,0xffffff,0x4ade80][j%4],IX+o-1.7+j*.85,1.6,IZ+1,G);});}
+ const lamp=new THREE.PointLight(0xffc37a,.9,36);lamp.position.set(IX,7.6,IZ);G.add(lamp);
+}
+const enterBtn=document.getElementById('btn-enter-shop');
+enterBtn.onclick=()=>{if(insideShop){ // 離開
+   avatar.position.copy(returnPos);insideShop=null;enterBtn.textContent='🚪 進入店家';followPlayer=false;
+   setView(0,.5,26,new THREE.Vector3(returnPos.x,2.5,returnPos.z-4));showInfo('回到街道');return;}
+ if(!nearShop)return;buildInterior(nearShop);returnPos=avatar.position.clone();insideShop=nearShop;
+ avatar.position.set(IX,0,IZ+7.5);followPlayer=false;setView(0,.34,17,new THREE.Vector3(IX,2.4,IZ-3));
+ enterBtn.textContent='🚪 離開 '+nearShop.name;enterBtn.classList.remove('hidden');
+ showInfo('歡迎來到 '+nearShop.name+'，可以走動參觀');ding(880);unlock('enter-shop','進入店家');};
+function checkNearShop(){if(insideShop)return;nearShop=null;
+ for(const sh of enterables){if(Math.hypot(avatar.position.x-sh.x,avatar.position.z-sh.z)<7){nearShop=sh;break;}}
+ if(nearShop){enterBtn.textContent='🚪 進入 '+nearShop.name;enterBtn.classList.remove('hidden');}
+ else enterBtn.classList.add('hidden');}
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w||keys.a||keys.s||keys.d||joyVec.x||joyVec.y)followPlayer=true; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
@@ -511,9 +561,10 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   customers.forEach((c,i)=>{c.position.x+=Math.sin(t*.45+i*2.1)*dt*1.1;c.position.y=Math.abs(Math.sin(t*5+i))*.06;c.rotation.y=Math.sin(t*.45+i*2.1)>0?Math.PI/2:-Math.PI/2;});
   chef.position.y=Math.abs(Math.sin(t*3))*.05; sign.material.emissiveIntensity=.7+Math.sin(t*2.4)*.25;
   if(rain.visible){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*17;if(y<0)y=22;a.setY(i,y);}a.needsUpdate=true;}
-  avatar.position.x=Math.max(-175,Math.min(215,avatar.position.x)); avatar.position.z=Math.max(-70,Math.min(70,avatar.position.z));
+  if(insideShop){avatar.position.x=Math.max(IX-11.5,Math.min(IX+11.5,avatar.position.x));avatar.position.z=Math.max(IZ-8.5,Math.min(IZ+8.5,avatar.position.z));}else{avatar.position.x=Math.max(-175,Math.min(215,avatar.position.x));avatar.position.z=Math.max(-70,Math.min(70,avatar.position.z));}
   steam.forEach((p,i)=>{p.position.y+=dt*.55;p.material.opacity=.55-((p.position.y-1.7)%1.4)*.3;if(p.position.y>3.1)p.position.y=1.7;});
   lanterns.forEach((l,i)=>{l.rotation.z=Math.sin(t*1.6+i)*.08;});
+  checkNearShop();
   if(!fp&&followPlayer)target.lerp(new THREE.Vector3(avatar.position.x,2.2,avatar.position.z),.1);
   if(fp){camera.position.set(avatar.position.x,2.05,avatar.position.z);camera.lookAt(avatar.position.x+Math.sin(yaw)*8,1.8,avatar.position.z-Math.cos(yaw)*8);}
   else{camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*dist,target.y+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*Math.cos(pitch)*dist);camera.lookAt(target);}
