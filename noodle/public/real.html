@@ -32,7 +32,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene=new THREE.Scene();
@@ -41,7 +41,7 @@ const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,600);
 
-const sun=new THREE.DirectionalLight(0xfff0d0,3.1);
+const sun=new THREE.DirectionalLight(0xfff0d0,2.45);
 sun.position.set(42,58,28);sun.castShadow=true;
 sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:5,far:190});
@@ -51,7 +51,7 @@ scene.add(new THREE.HemisphereLight(0xcfe9ff,0x7a5c3d,.75));
 // 後製：輝光
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.32,.75,.86);
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.18,.65,.88);
 composer.addPass(bloom);composer.addPass(new OutputPass());
 
 // ---------- 程序化 PBR 紋理 ----------
@@ -96,7 +96,7 @@ function sign(text,w,h,bg,fg='#fff',fs=104){const c=document.createElement('canv
  text.split('\n').forEach((line,i,a)=>g.fillText(line,c.width/2,c.height/2+(i-(a.length-1)/2)*fs*1.1));
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),
-  P({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.42,roughness:.55}));}
+  P({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.3,roughness:.55}));}
 const glass=P({color:0x9fd4f2,roughness:.06,metalness:.65,emissive:0x1d4e6b,emissiveIntensity:.35});
 // ---------- 地面與道路 ----------
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,180),P({map:grassTex,roughness:1}));
@@ -115,7 +115,7 @@ const roof=new THREE.Mesh(new THREE.ConeGeometry(17.6,5.4,4),
 roof.position.set(0,12.2,-2);roof.rotation.y=Math.PI/4;roof.scale.set(1,.92,.62);
 roof.castShadow=true;shop.add(roof);
 box(24.9,.55,13.9,0x6b2410,0,9.68,-2,shop);
-const mainSign=sign('🍜 巷口傳奇麵食館',19,3.1,'#a31616','#fff3c4',118);
+const mainSign=sign('🍜 巷口傳奇麵食館',19,3.1,'#c81e1e','#fff3c4',118);
 mainSign.position.set(0,8.15,4.64);shop.add(mainSign);
 const subSign=sign('招牌紅燒牛肉麵 160 · 清燉 165 · 學生最愛',15.5,1.35,'#6b2410','#fde68a',62);
 subSign.position.set(0,6.15,4.64);shop.add(subSign);
@@ -232,7 +232,7 @@ let night=false;
 document.getElementById('btn-day').onclick=e=>{night=!night;
  e.target.textContent=night?'☀️ 切換白天':'🌙 切換夜晚';
  scene.background.set(night?0x0d1730:0x8fd3f4);
- sun.intensity=night?.55:3.1;bloom.strength=night?.75:.32;
+ sun.intensity=night?.55:2.45;bloom.strength=night?.7:.18;
  lanterns.forEach(l=>l.material.emissiveIntensity=night?2.1:.9);
  mainSign.material.emissiveIntensity=night?1:.42;};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
