@@ -181,20 +181,22 @@ label('🍜 巷口傳奇麵食館',0,14.6,-2);
 
 // ---------- 人物 ----------
 function person(x,z,shirt=0x2563eb,skin=0xf2c49b,parent=scene){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
- const pants=[0x2f3a4a,0x4a3b2c,0x374151,0x5b4a68][Math.abs(Math.round(x+z))%4];
- // 腿與鞋
- [-.17,.17].forEach(o=>{cyl(.13,.11,.82,pants,o,.55,0,g);box(.24,.13,.42,0xf8fafc,o,.07,.07,g);box(.25,.06,.44,0xdc2626,o,.03,.07,g);});
- // 軀幹（衣服）與手臂手掌
- const torso=cyl(.34,.42,.78,shirt,0,1.32,0,g);torso.scale.z=.72;
- [-.44,.44].forEach(o=>{const a=cyl(.105,.09,.66,shirt,o,1.36,0,g);a.rotation.z=o>0?-.1:.1;
-  const hand=sph(.085,skin,o*1.08,.98,0,g);hand.scale.y=1.25;});
- // 脖子、頭、頭髮、臉
- const head=sph(.42,0xffdfc4,0,2.08,0,g);
- const hair=sph(.44,0x5b3a22,0,2.28,-.06,g);hair.scale.set(1,.78,1);
- [-.14,.14].forEach(o=>{const eye=sph(.05,0x3b2a1e,o,2.1,.39,g);eye.scale.y=1.35;
-  const blush=sph(.075,0xffb3ba,o*1.75,1.96,.36,g);blush.scale.set(1,.65,.4);});
- const smile=new THREE.Mesh(new THREE.TorusGeometry(.11,.022,8,20,Math.PI),mat(0xb45309));
- smile.position.set(0,1.99,.4);smile.rotation.z=Math.PI;g.add(smile);
+ // 糖豆人造型：圓滾滾一體成型，沒有恐怖五官
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.52,.85,8,20),mat(shirt));
+ body.position.y=1.12;body.castShadow=true;g.add(body);
+ const belly=sph(.4,0xfff7ed,0,.98,.3,g);belly.scale.set(.82,1.05,.55);
+ [-.56,.56].forEach(o=>{const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.42,6,14),mat(shirt));
+  arm.position.set(o,1.28,0);arm.rotation.z=o>0?-.5:.5;arm.castShadow=true;g.add(arm);
+  sph(.16,0xffdfc4,o*1.28,.92,0,g);});
+ [-.24,.24].forEach(o=>{const foot=sph(.21,0xffffff,o,.14,.12,g);foot.scale.set(1,.55,1.45);});
+ const face=sph(.34,0xfff7ed,0,1.72,.34,g);face.scale.set(1.05,.82,.55);
+ [-.13,.13].forEach(o=>{const eye=sph(.055,0x2b2118,o,1.8,.58,g);eye.scale.y=1.5;
+  sph(.018,0xffffff,o+.02,1.86,.63,g);});
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.02,8,20,Math.PI),mat(0x9a3412));
+ smile.position.set(0,1.66,.6);smile.rotation.z=Math.PI;g.add(smile);
+ [-.27,.27].forEach(o=>{const blush=sph(.07,0xffaeb8,o,1.66,.52,g);blush.scale.set(1,.65,.4);});
+ const hat=cyl(.34,.38,.16,0xffffff,0,2.22,0,g);
+ sph(.14,shirt,0,2.36,0,g);
  g.traverse(m=>{if(m.isMesh)m.castShadow=true;});return g;}
 const queue=[];for(let i=0;i<4;i++)queue.push(person(3.4-i*.4,9.6+i*1.7,[0xec4899,0x22c55e,0xf59e0b,0x3b82f6][i]));
 const seated=[];[[-8.5,6.1],[-4.2,9],[4.6,6.2]].forEach((p,i)=>{const s=person(p[0],p[1],[0x7c3aed,0x0f766e,0xbe185d][i]);s.position.y=-.45;seated.push(s);});
