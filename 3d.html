@@ -518,7 +518,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   bulbs.forEach((b,i)=>b.material.emissiveIntensity=(night?1.8:.7)+Math.sin(t*3+i)*.35);
   queue.forEach((q,i)=>q.position.y=Math.abs(Math.sin(t*2.2+i*1.3))*.05);
   if(serveT<1){serveT=Math.min(1,serveT+dt*.45);serveBowl.position.lerpVectors(serveFrom,serveTo,serveT);serveBowl.position.y+=Math.sin(serveT*Math.PI)*1.6;if(serveT>=1)setTimeout(()=>serveBowl.visible=false,2500);}
-  cars.forEach(c=>{c.g.position.x+=c.dir*c.speed*dt;if(c.g.position.x>78)c.g.position.x=-78;if(c.g.position.x<-78)c.g.position.x=78;});
+  cars.forEach(c=>{c.g.position.x+=c.dir*c.speed*dt;if(c.g.position.x>225)c.g.position.x=-185;if(c.g.position.x<-185)c.g.position.x=225;});
   const tlPhase=Math.floor(t/2.4)%3;tlLights.forEach((l,i)=>l.material.emissiveIntensity=i===tlPhase?2:.12);
   fans.forEach((f,i)=>{if(f.isGroup)f.rotation.y+=dt*7;else f.scale.y=1+Math.sin(t*14+i)*.18;});
   clouds.forEach((c,i)=>{c.position.x+=dt*(.7+i*.08);if(c.position.x>85)c.position.x=-85;});
