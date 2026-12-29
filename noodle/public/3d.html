@@ -49,6 +49,7 @@ header.collapsed{padding:.55rem .8rem!important}
     <button data-place="ncut" class="place-btn rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white">🎓 勤益科大</button>
     <button data-place="park" class="place-btn rounded-xl bg-green-700 px-3 py-2 text-xs font-bold text-white">🌳 坪林公園</button>
     <button data-place="street" class="place-btn rounded-xl bg-amber-700 px-3 py-2 text-xs font-bold text-white">🛍️ 中山路商圈</button>
+    <button data-place="city" class="place-btn rounded-xl bg-indigo-700 px-3 py-2 text-xs font-bold text-white">🏙️ 完整城市</button>
     <button id="btn-night" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white">🌙 夜晚模式</button>
   </div>
 </header>
@@ -436,7 +437,7 @@ box(18,.25,2.4,0xb45309,PX-14,.7,PZ);[-8,8].forEach(o=>box(.5,1.4,2.4,0x78350f,P
 shopSignAt(PX,5.5,PZ-17,'🌳 坪林森林公園');
 // 地點傳送
 const places={shop:{x:0,z:11,tx:0,tz:1,d:innerWidth<640?44:30,msg:'🍜 回到巷口傳奇'},ncut:{x:CX,z:28,tx:CX,tz:4,d:52,msg:'🎓 勤益科技大學：校門、圖書館、教學大樓、操場'},
- park:{x:PX,z:PZ+20,tx:PX,tz:PZ,d:48,msg:'🌳 坪林森林公園：湖泊、木橋、櫻花樹'},street:{x:0,z:14,tx:0,tz:8,d:58,msg:'🛍️ 中山路商圈：整條街道慢慢逛'}};
+ park:{x:PX,z:PZ+20,tx:PX,tz:PZ,d:48,msg:'🌳 坪林森林公園：湖泊、木橋、櫻花樹'},street:{x:0,z:14,tx:0,tz:8,d:58,msg:'🛍️ 中山路商圈：整條街道慢慢逛'},city:{x:135,z:34,tx:135,tz:0,d:78,msg:'🏙️ 完整城市：車站、醫院、河濱、商辦大樓'}};
 document.querySelectorAll('.place-btn').forEach(b=>b.onclick=()=>{const pl=places[b.dataset.place];shop.visible=true;setInsideMode(false);
  avatar.position.set(pl.x,0,pl.z);setView(0,.5,pl.d,new THREE.Vector3(pl.tx,2.5,pl.tz));showInfo(pl.msg);ding(760);unlock('place-'+b.dataset.place,'探索新地點');});
 
@@ -468,6 +469,40 @@ const halo=new THREE.Mesh(new THREE.SphereGeometry(5.4,20,16),new THREE.MeshBasi
 halo.position.copy(sunSprite.position);scene.add(halo);
 // 窗戶反光條
 scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xbae6fd){o.material=new THREE.MeshStandardMaterial({color:0xa5d8ff,roughness:.15,metalness:.35,emissive:0x1e3a5f,emissiveIntensity:.35});}});
+
+// ===== 完整城市 =====
+const CITY=140;
+box(150,.1,130,0xcbd5e1,CITY,.05,0);
+// 棋盤街道
+[-45,-15,15,45].forEach(z=>{box(150,.14,11,0x3f4a5a,CITY,.07,z);for(let x=CITY-70;x<=CITY+70;x+=7)box(3.2,.03,.4,0xfde68a,x,.16,z);});
+[-60,-30,0,30,60].forEach(o=>{box(11,.14,130,0x3f4a5a,CITY+o,.07,0);for(let z=-60;z<=60;z+=7)box(.4,.03,3.2,0xfde68a,CITY+o,.16,z);});
+// 街區大樓
+const cityPalette=[0xe2e8f0,0xfde68a,0xbfdbfe,0xfbcfe8,0xbbf7d0,0xfed7aa,0xe9d5ff,0xfecaca];
+let bi=0;
+[-45,-15,15,45].forEach(bx=>[-30,0,30].forEach(bz=>{if(bx===15&&bz===0)return;const h=14+((bi*17)%30),w=19,d=19;
+ box(w,h,d,cityPalette[bi%8],CITY+bx,h/2,bz);box(w+.8,.7,d+.8,0x475569,CITY+bx,h+.35,bz);
+ for(let wy=3;wy<h-1.5;wy+=3)for(let wx=-7;wx<=7;wx+=3.5)box(1.7,1.8,.16,0xa5d8ff,CITY+bx+wx,wy,bz+d/2+.08);
+ if(bi%3===0)cyl(1,1,2,0x94a3b8,CITY+bx+5,h+1.4,bz-4);bi++;}));
+// 地標建築
+campusBuilding(CITY+15,0,24,20,18,0xffffff,'🏥 城市醫院');
+shopSignAt(CITY-45,17,42,'🚉 中央車站');box(30,13,18,0xfde68a,CITY-45,6.5,30);box(32,1,20,0x92400e,CITY-45,13.5,30);
+for(let x=-12;x<=12;x+=6)box(3.4,5,.2,0x7dd3fc,CITY-45+x,4,39.2);
+shopSignAt(CITY+45,15,-18,'🏫 城市高中');box(28,11,16,0xfbcfe8,CITY+45,5.5,-30);
+// 河流與橋
+box(150,.16,13,0x38bdf8,CITY,.08,58);
+for(let x=CITY-70;x<=CITY+70;x+=10){const w=new THREE.Mesh(new THREE.SphereGeometry(1.4,10,8),new THREE.MeshStandardMaterial({color:0x7dd3fc,transparent:true,opacity:.55}));w.position.set(x,.28,58+((x*3)%7)-3);w.scale.y=.25;scene.add(w);}
+box(13,.7,20,0xb45309,CITY,.75,58);[-6,6].forEach(o=>box(.5,1.6,20,0x92400e,CITY+o,1.6,58));
+for(let z=50;z<=66;z+=4)[-6,6].forEach(o=>cyl(.09,.09,2.6,0x334155,CITY+o,2.2,z));
+// 河濱公園與步道
+box(150,.14,10,0x4ade80,CITY,.07,69);box(150,.16,3,0xd6c7b2,CITY,.08,66);
+for(let x=CITY-68;x<=CITY+68;x+=9){cyl(.22,.3,2.5,0x78350f,x,1.25,70);const t=new THREE.Mesh(new THREE.SphereGeometry(2,16,12),mat(x%18?0x22c55e:0xf9a8d4));t.position.set(x,4,70);t.castShadow=true;scene.add(t);}
+// 施工吊車
+cyl(.35,.45,34,0xf59e0b,CITY-15,17,-30);box(30,.7,.7,0xf59e0b,CITY-2,33.5,-30);box(.12,12,.12,0x334155,CITY+10,27,-30);box(3,2,3,0x94a3b8,CITY+10,20,-30);
+// 城市車流
+for(let i=0;i<8;i++)car(CITY-60+i*16,[-45,-15,15,45][i%4]+(i%2?2.6:-2.6),cityPalette[i%8],i%2?1:-1);
+// 遠山
+for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(24,30+((i*11)%18),6),mat(0x64748b));m.position.set(CITY-85+i*29,12,-82);scene.add(m);
+ const snow=new THREE.Mesh(new THREE.ConeGeometry(8,10,6),mat(0xffffff));snow.position.set(CITY-85+i*29,30+((i*11)%18),-82);scene.add(snow);}
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
@@ -475,7 +510,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   customers.forEach((c,i)=>{c.position.x+=Math.sin(t*.45+i*2.1)*dt*1.1;c.position.y=Math.abs(Math.sin(t*5+i))*.06;c.rotation.y=Math.sin(t*.45+i*2.1)>0?Math.PI/2:-Math.PI/2;});
   chef.position.y=Math.abs(Math.sin(t*3))*.05; sign.material.emissiveIntensity=.7+Math.sin(t*2.4)*.25;
   if(rain.visible){const a=rain.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*17;if(y<0)y=22;a.setY(i,y);}a.needsUpdate=true;}
-  avatar.position.x=Math.max(-175,Math.min(90,avatar.position.x)); avatar.position.z=Math.max(-55,Math.min(45,avatar.position.z));
+  avatar.position.x=Math.max(-175,Math.min(215,avatar.position.x)); avatar.position.z=Math.max(-70,Math.min(70,avatar.position.z));
   steam.forEach((p,i)=>{p.position.y+=dt*.55;p.material.opacity=.55-((p.position.y-1.7)%1.4)*.3;if(p.position.y>3.1)p.position.y=1.7;});
   lanterns.forEach((l,i)=>{l.rotation.z=Math.sin(t*1.6+i)*.08;});
   if(fp){camera.position.set(avatar.position.x,2.05,avatar.position.z);camera.lookAt(avatar.position.x+Math.sin(yaw)*8,1.8,avatar.position.z-Math.cos(yaw)*8);}
