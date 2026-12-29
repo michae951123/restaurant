@@ -186,13 +186,12 @@ function person(x,z,shirt=0x2563eb,skin=0xf2c49b,parent=scene){const g=new THREE
  [-.17,.17].forEach(o=>{cyl(.13,.11,.82,pants,o,.55,0,g);box(.24,.13,.42,0xf8fafc,o,.07,.07,g);box(.25,.06,.44,0xdc2626,o,.03,.07,g);});
  // 軀幹（衣服）與手臂手掌
  const torso=cyl(.34,.42,.78,shirt,0,1.32,0,g);torso.scale.z=.72;
- [-.47,.47].forEach(o=>{const a=cyl(.1,.09,.72,shirt,o,1.32,0,g);a.rotation.z=o>0?-.14:.14;
-  sph(.11,skin,o*1.16,.92,0,g);});
+ [-.44,.44].forEach(o=>{const a=cyl(.105,.09,.66,shirt,o,1.36,0,g);a.rotation.z=o>0?-.1:.1;
+  const hand=sph(.085,skin,o*1.08,.98,0,g);hand.scale.y=1.25;});
  // 脖子、頭、頭髮、臉
  cyl(.11,.12,.18,skin,0,1.8,0,g);
  const head=sph(.31,skin,0,2.12,0,g);head.scale.set(.92,1.08,.98);
- const hair=sph(.325,0x2b2118,0,2.24,-.04,g);hair.scale.set(.96,.82,1);
- box(.5,.2,.1,0x2b2118,0,2.34,.2,g);
+ const hair=sph(.33,0x2b2118,0,2.22,-.05,g);hair.scale.set(.98,.9,1.02);
  [-.11,.11].forEach(o=>sph(.035,0x1f2937,o,2.14,.29,g));
  sph(.045,0xe8a87c,0,2.03,.3,g);
  const mouth=box(.13,.03,.02,0xb45309,0,1.93,.3,g);
@@ -454,7 +453,7 @@ function resolveCollisions(){if(insideShop||insideNoodle)return;
    if(px<pz)avatar.position.x=c.x+Math.sign(dx||1)*c.hw;
    else avatar.position.z=c.z+Math.sign(dz||1)*c.hd;}}}
 // ---------- 玩家與鏡頭 ----------
-const avatar=person(0,13.5,0xdc2626);label('🧑 你',0,3.4,13.5);
+const avatar=person(0,13.5,0xc81e1e);label('🧑 你',0,3.4,13.5);
 let yaw=0,pitch=.42,dist=innerWidth<640?42:31,target=new THREE.Vector3(0,3.2,0);
 let fp=false,follow=false;
 function setView(y,p,d,t){yaw=y;pitch=p;dist=d;target.copy(t);}
