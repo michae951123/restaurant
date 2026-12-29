@@ -25,6 +25,7 @@ header.collapsed{padding:.55rem .8rem!important}
 </head>
 <body class="bg-orange-50">
 <div id="loading" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-orange-50"><div class="text-6xl animate-bounce">🍜</div><p class="mt-3 font-black text-slate-800">巷口傳奇開店中…</p><p class="text-xs text-slate-500 mt-1">正在熬湯、擺桌椅、開燈籠</p></div>
+<div class="pointer-events-none fixed inset-0 z-10" style="background:radial-gradient(ellipse at center,transparent 58%,rgba(60,30,5,.22) 100%)"></div>
 <div id="scene" class="fixed inset-0"></div>
 <div id="labels" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
 
@@ -438,6 +439,35 @@ const places={shop:{x:0,z:11,tx:0,tz:1,d:innerWidth<640?44:30,msg:'🍜 回到�
  park:{x:PX,z:PZ+20,tx:PX,tz:PZ,d:48,msg:'🌳 坪林森林公園：湖泊、木橋、櫻花樹'},street:{x:0,z:14,tx:0,tz:8,d:58,msg:'🛍️ 中山路商圈：整條街道慢慢逛'}};
 document.querySelectorAll('.place-btn').forEach(b=>b.onclick=()=>{const pl=places[b.dataset.place];shop.visible=true;setInsideMode(false);
  avatar.position.set(pl.x,0,pl.z);setView(0,.5,pl.d,new THREE.Vector3(pl.tx,2.5,pl.tz));showInfo(pl.msg);ding(760);unlock('place-'+b.dataset.place,'探索新地點');});
+
+// ===== 精緻化：材質、花草、光影 =====
+function canvasTex(draw,w=256,h=256,rx=6,ry=6){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;return t;}
+const grassTex=canvasTex((g,w,h)=>{g.fillStyle='#7fbf5a';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=['#69a84f','#93d06b','#5c9a45'][i%3];g.fillRect(Math.random()*w,Math.random()*h,2,5);}},256,256,18,14);
+ground.material=new THREE.MeshStandardMaterial({map:grassTex,roughness:1});
+const brickTex=canvasTex((g,w,h)=>{g.fillStyle='#fff3e0';g.fillRect(0,0,w,h);g.strokeStyle='#e7c9a8';g.lineWidth=3;
+ for(let y=0;y<h;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(y/32%2)*32;x<w;x+=64){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+32);g.stroke();}}},256,256,4,2);
+shopBody.material=new THREE.MeshStandardMaterial({map:brickTex,roughness:.9});
+const roofTex=canvasTex((g,w,h)=>{g.fillStyle='#b91c1c';g.fillRect(0,0,w,h);g.strokeStyle='#7f1d1d';g.lineWidth=4;
+ for(let y=0;y<h;y+=28){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}},256,256,5,3);
+roof.material=new THREE.MeshStandardMaterial({map:roofTex,roughness:.85});
+// 花圃與灌木
+const flowerColors=[0xf472b6,0xfbbf24,0xffffff,0xa78bfa,0xfb7185];
+for(let i=0;i<130;i++){const x=-34+Math.random()*68,z=3.4+Math.random()*2.4;
+ const f=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshStandardMaterial({color:flowerColors[i%5],emissive:flowerColors[i%5],emissiveIntensity:.25}));
+ f.position.set(x,.32,z);scene.add(f);cyl(.025,.025,.3,0x16a34a,x,.15,z);}
+for(let x=-36;x<=36;x+=6){if(Math.abs(x)<13)continue;const b=new THREE.Mesh(new THREE.SphereGeometry(1.05,16,12),mat(0x2f9e44));b.position.set(x,.75,3.8);b.scale.y=.72;b.castShadow=true;scene.add(b);}
+// 校園花圃
+for(let i=0;i<90;i++){const x=CX-40+Math.random()*80,z=-24+Math.random()*44;if(Math.abs(x-CX)<7)continue;
+ const f=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshStandardMaterial({color:flowerColors[i%5],emissive:flowerColors[i%5],emissiveIntensity:.2}));
+ f.position.set(x,.3,z);scene.add(f);}
+// 太陽光暈
+const sunSprite=new THREE.Mesh(new THREE.SphereGeometry(3.2,20,16),new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:.95}));
+sunSprite.position.set(55,42,-70);scene.add(sunSprite);
+const halo=new THREE.Mesh(new THREE.SphereGeometry(5.4,20,16),new THREE.MeshBasicMaterial({color:0xfde68a,transparent:true,opacity:.28}));
+halo.position.copy(sunSprite.position);scene.add(halo);
+// 窗戶反光條
+scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xbae6fd){o.material=new THREE.MeshStandardMaterial({color:0xa5d8ff,roughness:.15,metalness:.35,emissive:0x1e3a5f,emissiveIntensity:.35});}});
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
