@@ -63,7 +63,7 @@ button{transition:transform .12s,filter .12s}button:active{transform:scale(.95)}
 <script>
 const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2.5));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 $('scene').appendChild(renderer.domElement);
@@ -72,7 +72,7 @@ const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,800);
 const hemi=new THREE.HemisphereLight(0xcfefff,0x8a6b45,.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1cf,1.55);sun.position.set(45,62,30);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;
-sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;sun.shadow.camera.far=220;sun.shadow.bias=-0.0004;scene.add(sun);
+sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;sun.shadow.camera.far=220;sun.shadow.bias=-0.0004;sun.shadow.radius=4;scene.add(sun);
 const warm=new THREE.PointLight(0xffb45e,0,60);warm.position.set(0,8,4);scene.add(warm);
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(380,32,18),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
  uniforms:{top:{value:new THREE.Color(0x3d9be9)},mid:{value:new THREE.Color(0x9fdcff)},bot:{value:new THREE.Color(0xfff3d6)}},
@@ -341,6 +341,39 @@ const ducks=[];for(let i=0;i<5;i++){const d=new THREE.Group();d.position.set(40+
 shopDefs.forEach(sd=>{box(5,4,.14,0xffffff,sd.x-2.8,2.4,4.5);cyl(.85,.85,1.5,0x94a3b8,sd.x+3.6,10.6,-3.5);});
 // 樹木變化：校園與街道補樹
 [[-70,6],[-58,6],[74,6],[84,6],[-70,26],[66,26]].forEach((p,i)=>tree(p[0],p[1],1.15,i%2===0));
+
+// ===== 精緻化第二輪 =====
+// 麵店門面細節：窗框格柵、門牌、營業中燈箱
+[-7.6,7.6].forEach(x=>{for(let i=-1;i<=1;i++)box(.16,4.4,.28,0x92400e,x+i*2.1,2.7,4.62,shop);
+ box(6.4,.16,.28,0x92400e,x,2.7,4.62,shop);});
+const openSign=signMesh('營業中 OPEN',3.4,1,'#14532d','#bbf7d0',72);openSign.position.set(5.6,4.15,4.78);shop.add(openSign);
+const addrSign=signMesh('勤益商圈 168 號',3.2,.85,'#7c2d12','#fde68a',62);addrSign.position.set(-5.6,4.15,4.78);shop.add(addrSign);
+// 屋簷瓦當與脊飾
+for(let x=-11;x<=11;x+=2.2)sph(.34,0x991b1b,x,9.85,4.9,shop);
+box(10,.55,.8,0x991b1b,0,14.55,-2,shop);
+[-4.6,4.6].forEach(x=>{const fin=new THREE.Mesh(new THREE.ConeGeometry(.55,1.5,8),mat(0xf59e0b));
+ fin.position.set(x,15.35,-2);fin.castShadow=true;shop.add(fin);});
+// 商圈店家窗框與門把、台階
+shopDefs.forEach(sd=>{box(5,3.9,.13,0xffffff,sd.x-2.8,2.4,4.5);
+ for(let i=-1;i<=1;i++)box(.14,3.6,.2,0x64748b,sd.x-2.8+i*1.55,2.4,4.62);
+ box(3.4,.28,1.5,0xcbd5e1,sd.x+3.2,.14,5.3);sph(.13,0xfbbf24,sd.x+2.5,2.2,4.75);});
+// 校舍窗框與入口雨棚
+[[-62,-58,26],[-14,-58,26],[-63,-76,23],[-13,-76,23]].forEach(b=>{
+ const aw=box(9,.25,3.2,0x1e3a8a,b[0],3.6,b[1]+8.6);aw.rotation.x=.28;
+ box(4.6,3.4,.25,0x334155,b[0],1.7,b[1]+7.6);});
+// 草叢與小石子步道
+for(let i=0;i<220;i++){const x=-88+Math.random()*182,z=-34+Math.random()*58;
+ if(Math.abs(z-17)<8||(Math.abs(x)<15&&z>-10&&z<10))continue;
+ const tuft=new THREE.Mesh(new THREE.ConeGeometry(.3,0.75,6),mat(i%3?0x3d9b4f:0x57b368));
+ tuft.position.set(x,.36,z);scene.add(tuft);}
+for(let z=10;z>=-36;z-=2.4){const st=cyl(1.05,1.15,.14,0xd6c7b2,-33.5,.09,z);st.scale.z=.78;}
+// 樹冠層次加強（街道樹下花壇）
+[[-70,6],[-58,6],[74,6],[84,6]].forEach(p=>{cyl(1.7,1.85,.5,0xb45309,p[0],.25,p[1]);
+ for(let j=0;j<8;j++){const a=j/8*Math.PI*2;
+  sph(.2,new THREE.MeshStandardMaterial({color:flowerC[j%5],emissive:flowerC[j%5],emissiveIntensity:.35}),
+   p[0]+Math.cos(a)*1.35,.62,p[1]+Math.sin(a)*1.35);}});
+// 路面反光標線與停止線
+box(6,.05,.7,0xffffff,10.5,.16,13.6);box(6,.05,.7,0xffffff,17.5,.16,20.6);
 
 // 碰撞盒（防穿模）
 const colliders=[];
