@@ -333,7 +333,7 @@ function setInsideMode(on){
 }
 // 店內高牆與天花板邊框
 box(24,8,.35,0xfff7ed,0,4,-10.7);box(.35,8,14,0xfff7ed,-12,4,-4);box(.35,8,14,0xfff7ed,12,4,-4);
-box(24,.35,14,0xfde68a,0,8.1,-4);box(24,8,.35,0xfff7ed,0,4,2.8);box(5,3.4,.2,0xbae6fd,-6,4.2,2.6);box(5,3.4,.2,0xbae6fd,6,4.2,2.6);box(2.8,5.2,.25,0x92400e,0,2.6,2.6);
+box(24,.35,14,0xfde68a,0,8.1,-4);const frontWall=new THREE.Mesh(new THREE.PlaneGeometry(24,8),new THREE.MeshStandardMaterial({color:0xfff7ed,side:THREE.BackSide}));frontWall.position.set(0,4,2.8);scene.add(frontWall);
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
