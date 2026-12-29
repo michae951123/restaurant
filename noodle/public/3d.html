@@ -189,12 +189,12 @@ function person(x,z,shirt=0x2563eb,skin=0xf2c49b,parent=scene){const g=new THREE
  [-.44,.44].forEach(o=>{const a=cyl(.105,.09,.66,shirt,o,1.36,0,g);a.rotation.z=o>0?-.1:.1;
   const hand=sph(.085,skin,o*1.08,.98,0,g);hand.scale.y=1.25;});
  // 脖子、頭、頭髮、臉
- cyl(.11,.12,.18,skin,0,1.8,0,g);
- const head=sph(.31,skin,0,2.12,0,g);head.scale.set(.92,1.08,.98);
- const hair=sph(.33,0x2b2118,0,2.22,-.05,g);hair.scale.set(.98,.9,1.02);
- [-.11,.11].forEach(o=>sph(.035,0x1f2937,o,2.14,.29,g));
- sph(.045,0xe8a87c,0,2.03,.3,g);
- const mouth=box(.13,.03,.02,0xb45309,0,1.93,.3,g);
+ const head=sph(.42,0xffdfc4,0,2.08,0,g);
+ const hair=sph(.44,0x5b3a22,0,2.28,-.06,g);hair.scale.set(1,.78,1);
+ [-.14,.14].forEach(o=>{const eye=sph(.05,0x3b2a1e,o,2.1,.39,g);eye.scale.y=1.35;
+  const blush=sph(.075,0xffb3ba,o*1.75,1.96,.36,g);blush.scale.set(1,.65,.4);});
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.11,.022,8,20,Math.PI),mat(0xb45309));
+ smile.position.set(0,1.99,.4);smile.rotation.z=Math.PI;g.add(smile);
  g.traverse(m=>{if(m.isMesh)m.castShadow=true;});return g;}
 const queue=[];for(let i=0;i<4;i++)queue.push(person(3.4-i*.4,9.6+i*1.7,[0xec4899,0x22c55e,0xf59e0b,0x3b82f6][i]));
 const seated=[];[[-8.5,6.1],[-4.2,9],[4.6,6.2]].forEach((p,i)=>{const s=person(p[0],p[1],[0x7c3aed,0x0f766e,0xbe185d][i]);s.position.y=-.45;seated.push(s);});
