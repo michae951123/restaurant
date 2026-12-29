@@ -42,6 +42,8 @@ header.collapsed{padding:.55rem .8rem!important}
     <button id="btn-shot" class="rounded-xl bg-slate-700 px-3 py-2 text-xs font-bold text-white">📸 截圖</button>
     <button id="btn-fp" class="rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white">👀 第一人稱</button>
     <button id="btn-daycycle" class="rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white">🌅 自動日夜</button>
+    <button id="btn-fireworks" class="rounded-xl bg-fuchsia-600 px-3 py-2 text-xs font-bold text-white">🎆 煙火</button>
+    <button id="btn-photo" class="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white">📷 拍照模式</button>
     <button id="btn-night" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white">🌙 夜晚模式</button>
   </div>
 </header>
@@ -360,6 +362,40 @@ function autoQuality(dt){fpsFrames++;fpsTime+=dt;if(fpsTime<3)return;const fps=f
  if(fps<28&&qualityStep<2){qualityStep++;renderer.setPixelRatio(qualityStep===1?Math.min(devicePixelRatio,1.5):1);sun.castShadow=qualityStep<2;showInfo('已自動調整畫質，讓手機更順');}}
 // 任務提示
 setTimeout(()=>showInfo('🎯 今日任務：進店裡、點一碗紅燒牛肉麵、送出訂單'),1400);
+
+// ===== 更更更加強 =====
+// 二樓與屋頂
+box(22,4.5,12,0xfff7ed,0,10.2,-4.6);for(let x=-8;x<=8;x+=4)box(2.6,2.4,.18,0xbae6fd,x,10.4,1.5);
+box(23,.5,13,0x7c2d12,0,12.7,-4.6);cyl(1.1,1.1,1.6,0x94a3b8,-7,13.7,-7);box(3,1.8,2.4,0xe2e8f0,6,13.8,-7);
+// 夜市攤位
+[-38,-24,24,38].forEach((x,i)=>{box(5,1.1,2.6,0x92400e,x,.55,10.8);const can=box(5.6,.22,3.4,[0xef4444,0xf59e0b,0x22c55e,0x3b82f6][i],x,3.1,10.8);can.rotation.x=.12;
+ [-2.4,2.4].forEach(o=>cyl(.07,.07,3,0x334155,x+o,1.5,10.8));
+ for(let j=0;j<5;j++)cyl(.22,.18,.35,[0xfbbf24,0xf87171,0x4ade80][j%3],x-1.6+j*.8,1.3,10.8);});
+// 公車與站牌
+const bus=new THREE.Group();bus.position.set(-55,0,20.5);scene.add(bus);
+box(11,3.2,3,0x0ea5e9,0,2.1,0,bus);box(10.4,1.2,.15,0xbae6fd,0,2.9,1.55,bus);
+[-3.8,3.8].forEach(x=>{const w=cyl(.75,.75,.4,0x111827,x,.75,1.45,bus);w.rotation.x=Math.PI/2;});
+cyl(.1,.1,4.4,0x334155,34,2.2,10.2);box(1.7,1.1,.15,0x0284c7,34,4.4,10.2);
+// 捷運入口
+box(7,3.4,5,0x334155,-52,1.7,24);box(6,1,.2,0x22c55e,-52,3.1,21.4);box(4.5,.25,3.4,0x64748b,-52,.15,20.8);
+// 煙火
+const fireworks=[];
+document.getElementById('btn-fireworks').onclick=()=>{ding(520);for(let k=0;k<5;k++){const cx=-30+k*15,cy=24+Math.random()*8,cz=-18;
+ for(let i=0;i<42;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:[0xfbbf24,0xf87171,0x60a5fa,0x4ade80,0xe879f9][k%5],transparent:true}));
+  m.position.set(cx,cy,cz);const a=Math.random()*Math.PI*2,b=Math.random()*Math.PI-Math.PI/2,sp=5+Math.random()*6;
+  fireworks.push({m,vx:Math.cos(a)*Math.cos(b)*sp,vy:Math.sin(b)*sp,vz:Math.sin(a)*Math.cos(b)*sp,life:1.6});scene.add(m);}}
+ showInfo('🎆 巷口傳奇慶祝煙火');unlock('fireworks','看煙火');};
+// 拍照模式隱藏介面
+let photoMode=false;document.getElementById('btn-photo').onclick=e=>{photoMode=!photoMode;
+ document.querySelector('header').style.display=photoMode?'none':'';
+ document.getElementById('labels').style.display=photoMode?'none':'';
+ if(photoMode){showInfo('📷 拍照模式：點畫面任意處返回');unlock('photo','拍照模式');}};
+renderer.domElement.addEventListener('pointerdown',()=>{if(photoMode){photoMode=false;document.querySelector('header').style.display='';document.getElementById('labels').style.display='';}});
+// 外送機車
+const delivery=new THREE.Group();delivery.position.set(18,0,8.8);scene.add(delivery);
+box(2.2,.65,.75,0x22c55e,0,.7,0,delivery);box(.95,.95,.95,0xf97316,-.75,1.35,0,delivery);
+const rider=person(0,0,0x16a34a,0x16a34a);scene.remove(rider);rider.position.set(.25,.55,0);delivery.add(rider);
+let deliveryT=0;
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
@@ -380,6 +416,9 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   fans.forEach((f,i)=>{if(f.isGroup)f.rotation.y+=dt*7;else f.scale.y=1+Math.sin(t*14+i)*.18;});
   clouds.forEach((c,i)=>{c.position.x+=dt*(.7+i*.08);if(c.position.x>85)c.position.x=-85;});
   autoQuality(dt);walkers.forEach((w,i)=>{w.rotation.z=Math.sin(t*6+i*1.7)*.035;});
+  bus.position.x+=dt*6;if(bus.position.x>82)bus.position.x=-82;
+  deliveryT+=dt*.14;delivery.position.x=18+Math.sin(deliveryT)*26;delivery.position.z=8.8+Math.cos(deliveryT*2)*1.2;delivery.rotation.y=Math.cos(deliveryT)>0?0:Math.PI;
+  for(let i=fireworks.length-1;i>=0;i--){const f=fireworks[i];f.life-=dt;f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.m.position.z+=f.vz*dt;f.vy-=dt*4;f.m.material.opacity=Math.max(0,f.life/1.6);if(f.life<=0){scene.remove(f.m);fireworks.splice(i,1);}}
   if(dayCycle){const ph=(Math.sin(t*.12)+1)/2;scene.background.setHSL(.58,.75,.12+ph*.62);scene.fog.color.copy(scene.background);sun.intensity=.15+ph*1.05;hemi.intensity=.3+ph*.65;lampLight.intensity=1.5-ph*1.5;}
   labelData.forEach((d,i)=>{const v=d[1].clone().project(camera);labelEls[i].style.left=((v.x*.5+.5)*innerWidth)+'px';labelEls[i].style.top=((-v.y*.5+.5)*innerHeight)+'px';labelEls[i].style.display=v.z<1?'block':'none';});
   renderer.render(scene,camera);}
