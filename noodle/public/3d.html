@@ -19,7 +19,7 @@
  body>div.fixed.bottom-3{bottom:.55rem!important;font-size:.65rem!important;max-width:58vw;white-space:normal!important;text-align:center;line-height:1.35}
 }
 canvas{touch-action:none}
-header.collapsed p,header.collapsed>div{display:none!important}
+header.collapsed p,header.collapsed #controls{display:none!important}
 header.collapsed{padding:.55rem .8rem!important}
 </style>
 </head>
@@ -30,7 +30,7 @@ header.collapsed{padding:.55rem .8rem!important}
 <header class="fixed top-3 left-3 z-20 max-w-[calc(100vw-1.5rem)] rounded-3xl bg-white backdrop-blur border border-orange-200 shadow-xl p-4">
   <div class="flex items-center justify-between gap-2"><h1 class="text-xl font-black text-slate-900">🍜 巷口傳奇麵食館</h1><button id="btn-collapse" class="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold">收合</button></div>
   <p class="text-xs text-slate-500 mt-1">3D 麵店 · 拖曳旋轉 · 滾輪縮放 · WASD 走動 · 點店面或菜單牌</p>
-  <div class="mt-3 flex flex-wrap gap-2">
+  <div id="controls" class="mt-3 flex flex-wrap gap-2">
     <button id="btn-menu" class="rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white">📋 看菜單</button>
     <a href="./" class="rounded-xl bg-orange-600 px-3 py-2 text-xs font-bold text-white">🛒 去點餐</a>
     <button id="btn-inside" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold text-white">🚪 進店裡</button>
@@ -298,6 +298,30 @@ box(2.4,.75,1.3,0xcbd5e1,-.6,.4,-8.9);box(1.9,.12,.9,0x64748b,-.6,.82,-8.9);cyl(
 // 盆栽與門口傘架
 [[-10.6,.4],[10.6,.4]].forEach(p=>{cyl(.45,.35,.7,0xb45309,p[0],.35,p[1]);const t=new THREE.Mesh(new THREE.SphereGeometry(.85,16,12),mat(0x22c55e));t.position.set(p[0],1.35,p[1]);t.castShadow=true;scene.add(t);});
 cyl(.42,.38,1,0x64748b,9.8,.5,.6);[0xef4444,0x3b82f6].forEach((c,i)=>{const u=new THREE.Mesh(new THREE.ConeGeometry(.34,1.25,12),mat(c));u.position.set(9.65+i*.3,1.25,.6);u.rotation.z=i?.18:-.15;scene.add(u);});
+
+// ===== 最強加強：互動資訊、音效、細節 =====
+const infoToast=document.createElement('div');infoToast.className='fixed left-1/2 bottom-20 z-50 hidden -translate-x-1/2 rounded-2xl bg-slate-900/92 px-4 py-2.5 text-sm font-bold text-white shadow-2xl text-center max-w-[90vw]';document.body.appendChild(infoToast);
+let infoTimer=null;function showInfo(msg){infoToast.textContent=msg;infoToast.classList.remove('hidden');clearTimeout(infoTimer);infoTimer=setTimeout(()=>infoToast.classList.add('hidden'),2600);}
+// 點桌子/冰箱/電視/收銀台有反應（用位置判斷）
+const hotspots=[{x:-4,z:-2.5,msg:'🪑 這桌客人正在吃招牌紅燒牛肉麵'},{x:7,z:-2.5,msg:'🍜 清燉牛肉麵，湯頭清甜'},{x:10.2,z:-8.6,msg:'🥤 飲料冰箱：古早味紅茶 30 元'},{x:8.6,z:-4.5,msg:'🧾 收銀台：取餐號碼 A-128'},{x:-9.3,z:-8.8,msg:'🌶️ 醬料台：辣椒、醬油、醋自己加'},{x:-6.5,z:-6.2,msg:'🔥 廚房大鍋：紅燒湯頭熬煮中'}];
+renderer.domElement.addEventListener('pointerdown',e=>{window._downX=e.clientX;window._downY=e.clientY;});
+renderer.domElement.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-window._downX,e.clientY-window._downY)>8)return;
+ const v=new THREE.Vector3((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1,.5).unproject(camera);const dir=v.sub(camera.position).normalize();
+ if(Math.abs(dir.y)<.05)return;const t=(1.2-camera.position.y)/dir.y;if(t<0)return;const px=camera.position.x+dir.x*t,pz=camera.position.z+dir.z*t;
+ const hit=hotspots.find(h=>Math.hypot(px-h.x,pz-h.z)<2.4);if(hit)showInfo(hit.msg);});
+// 加入購物車音效
+let sfx=null;function ding(freq=880){try{sfx=sfx||new (window.AudioContext||window.webkitAudioContext)();const o=sfx.createOscillator(),g=sfx.createGain();o.frequency.value=freq;o.type='triangle';g.gain.setValueAtTime(.08,sfx.currentTime);g.gain.exponentialRampToValueAtTime(.001,sfx.currentTime+.25);o.connect(g).connect(sfx.destination);o.start();o.stop(sfx.currentTime+.28);}catch(e){}}
+document.querySelectorAll('.add-btn').forEach(b=>b.addEventListener('click',()=>{ding(990);showInfo('已加入購物車：'+b.dataset.add.split('|')[0]);}));
+document.getElementById('btn-checkout').addEventListener('click',()=>ding(660));
+// 外牆磁磚、騎樓柱、招牌燈箱邊框、地面水溝蓋
+for(let x=-11;x<=11;x+=2.2)box(2.05,.5,.12,(Math.round(x)%2)?0xfde68a:0xfef3c7,x,.35,2.2);
+[-10.5,-5.25,0,5.25,10.5].forEach(x=>{cyl(.32,.38,5.6,0xd6c7b2,x,2.8,7.6);box(1,.35,1,0x92400e,x,5.75,7.6);});
+for(let x=-30;x<=30;x+=10)box(1.6,.05,1,0x64748b,x,.16,10.8);
+// 機車停車格與更多機車
+for(let x=-26;x<=-14;x+=3){box(.12,.03,2.6,0xffffff,x,.15,11.5);box(1.9,.65,.7,[0xef4444,0x3b82f6,0x111827,0xf59e0b][Math.abs(x)%4],x+1.2,.65,11.5);}
+// 雲朵
+const clouds=[];for(let i=0;i<9;i++){const g=new THREE.Group();g.position.set(-70+i*17,26+((i*7)%8),-34-((i*5)%12));scene.add(g);
+ [[0,0,0,3.2],[3,-.3,.5,2.4],[-3,-.4,.3,2.2]].forEach(o=>{const m=new THREE.Mesh(new THREE.SphereGeometry(o[3],16,12),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.92}));m.position.set(o[0],o[1],o[2]);m.scale.y=.55;g.add(m);});clouds.push(g);}
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
@@ -316,6 +340,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   cars.forEach(c=>{c.g.position.x+=c.dir*c.speed*dt;if(c.g.position.x>78)c.g.position.x=-78;if(c.g.position.x<-78)c.g.position.x=78;});
   const tlPhase=Math.floor(t/2.4)%3;tlLights.forEach((l,i)=>l.material.emissiveIntensity=i===tlPhase?2:.12);
   fans.forEach((f,i)=>{if(f.isGroup)f.rotation.y+=dt*7;else f.scale.y=1+Math.sin(t*14+i)*.18;});
+  clouds.forEach((c,i)=>{c.position.x+=dt*(.7+i*.08);if(c.position.x>85)c.position.x=-85;});
   if(dayCycle){const ph=(Math.sin(t*.12)+1)/2;scene.background.setHSL(.58,.75,.12+ph*.62);scene.fog.color.copy(scene.background);sun.intensity=.15+ph*1.05;hemi.intensity=.3+ph*.65;lampLight.intensity=1.5-ph*1.5;}
   labelData.forEach((d,i)=>{const v=d[1].clone().project(camera);labelEls[i].style.left=((v.x*.5+.5)*innerWidth)+'px';labelEls[i].style.top=((-v.y*.5+.5)*innerHeight)+'px';labelEls[i].style.display=v.z<1?'block':'none';});
   renderer.render(scene,camera);}
