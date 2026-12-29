@@ -90,9 +90,9 @@ header.collapsed{padding:.55rem .8rem!important}
 
 <script>
 const container=document.getElementById('scene');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0xbae6fd); scene.fog=new THREE.Fog(0xbae6fd,45,95);
-const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12; container.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xbae6fd); scene.fog=null;
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0; container.appendChild(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a5a33,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1.15); sun.position.set(18,28,14); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
 const lampLight=new THREE.PointLight(0xffb020,0,30); lampLight.position.set(0,6,6); scene.add(lampLight);
@@ -185,7 +185,7 @@ document.getElementById('btn-close').onclick=()=>panel.classList.add('hidden');
 document.getElementById('btn-inside').onclick=()=>{shop.visible=false;setInsideMode(true);setView(0,.38,innerWidth<640?17:15,new THREE.Vector3(0,2.2,-5));showInfo('🚪 歡迎光臨巷口傳奇，你現在在店裡面');document.querySelector('header').classList.add('collapsed');avatar.position.set(0,0,-1);};
 document.getElementById('btn-outside').onclick=()=>{shop.visible=true;setInsideMode(false);setView(0,.48,innerWidth<640?44:30,new THREE.Vector3(0,2.5,1));avatar.position.set(0,0,11);};
 let night=false;
-document.getElementById('btn-night').onclick=e=>{night=!night;scene.background.set(night?0x0f172a:0xbae6fd);scene.fog.color.set(night?0x0f172a:0xbae6fd);sun.intensity=night?.18:1.15;hemi.intensity=night?.32:.95;lampLight.intensity=night?1.6:0;lanterns.forEach(l=>l.material.emissiveIntensity=night?1.6:.55);e.target.textContent=night?'☀️ 白天模式':'🌙 夜晚模式';};
+document.getElementById('btn-night').onclick=e=>{night=!night;scene.background.set(night?0x0f172a:0xbae6fd);sun.intensity=night?.18:1.15;hemi.intensity=night?.32:.95;lampLight.intensity=night?1.6:0;lanterns.forEach(l=>l.material.emissiveIntensity=night?1.6:.55);e.target.textContent=night?'☀️ 白天模式':'🌙 夜晚模式';};
 
 
 // neighboring shops, kitchen, chef, customers
@@ -337,8 +337,8 @@ let insideHidden=[];
 function setInsideMode(on){
  if(on){insideHidden=[];scene.traverse(o=>{if(o.isMesh||o.isGroup||o.isPoints){const wp=new THREE.Vector3();o.getWorldPosition(wp);
    if((Math.abs(wp.x)>14||wp.z>8.5||wp.z<-14)&&o.visible){o.visible=false;insideHidden.push(o);}}});
-  document.getElementById('labels').style.display='none';scene.background.set(0xfff7ed);scene.fog.color.set(0xfff7ed);}
- else{insideHidden.forEach(o=>o.visible=true);insideHidden=[];document.getElementById('labels').style.display='';scene.background.set(night?0x0f172a:0xbae6fd);scene.fog.color.copy(scene.background);}
+  document.getElementById('labels').style.display='none';scene.background.set(0xfff7ed);}
+ else{insideHidden.forEach(o=>o.visible=true);insideHidden=[];document.getElementById('labels').style.display='';scene.background.set(night?0x0f172a:0xbae6fd);}
 }
 // 店內高牆與天花板邊框
 box(24,8,.35,0xfff7ed,0,4,-10.7);box(.35,8,14,0xfff7ed,-12,4,-4);box(.35,8,14,0xfff7ed,12,4,-4);
@@ -437,7 +437,7 @@ box(18,.25,2.4,0xb45309,PX-14,.7,PZ);[-8,8].forEach(o=>box(.5,1.4,2.4,0x78350f,P
 shopSignAt(PX,5.5,PZ-17,'🌳 坪林森林公園');
 // 地點傳送
 const places={shop:{x:0,z:11,tx:0,tz:1,d:innerWidth<640?44:30,msg:'🍜 回到巷口傳奇'},ncut:{x:CX,z:28,tx:CX,tz:4,d:52,msg:'🎓 勤益科技大學：校門、圖書館、教學大樓、操場'},
- park:{x:PX,z:PZ+20,tx:PX,tz:PZ,d:48,msg:'🌳 坪林森林公園：湖泊、木橋、櫻花樹'},street:{x:0,z:14,tx:0,tz:8,d:58,msg:'🛍️ 中山路商圈：整條街道慢慢逛'},city:{x:135,z:34,tx:135,tz:0,d:78,msg:'🏙️ 完整城市：車站、醫院、河濱、商辦大樓'}};
+ park:{x:PX,z:PZ+20,tx:PX,tz:PZ,d:48,msg:'🌳 坪林森林公園：湖泊、木橋、櫻花樹'},street:{x:0,z:14,tx:0,tz:8,d:58,msg:'🛍️ 中山路商圈：整條街道慢慢逛'},city:{x:140,z:45,tx:140,tz:5,d:105,msg:'🏙️ 完整城市：車站、醫院、河濱、商辦大樓'}};
 document.querySelectorAll('.place-btn').forEach(b=>b.onclick=()=>{const pl=places[b.dataset.place];shop.visible=true;setInsideMode(false);
  avatar.position.set(pl.x,0,pl.z);setView(0,.5,pl.d,new THREE.Vector3(pl.tx,2.5,pl.tz));showInfo(pl.msg);ding(760);unlock('place-'+b.dataset.place,'探索新地點');});
 
@@ -527,7 +527,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   deliveryT+=dt*.14;delivery.position.x=18+Math.sin(deliveryT)*26;delivery.position.z=8.8+Math.cos(deliveryT*2)*1.2;delivery.rotation.y=Math.cos(deliveryT)>0?0:Math.PI;
   for(let i=fireworks.length-1;i>=0;i--){const f=fireworks[i];f.life-=dt;f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.m.position.z+=f.vz*dt;f.vy-=dt*4;f.m.material.opacity=Math.max(0,f.life/1.6);if(f.life<=0){scene.remove(f.m);fireworks.splice(i,1);}}
   students.forEach((st,i)=>{st.position.z+=Math.sin(t*.5+i*2)*dt*1.4;st.position.y=Math.abs(Math.sin(t*5+i))*.05;});
-  if(dayCycle){const ph=(Math.sin(t*.12)+1)/2;scene.background.setHSL(.58,.75,.12+ph*.62);scene.fog.color.copy(scene.background);sun.intensity=.15+ph*1.05;hemi.intensity=.3+ph*.65;lampLight.intensity=1.5-ph*1.5;}
+  if(dayCycle){const ph=(Math.sin(t*.12)+1)/2;scene.background.setHSL(.58,.75,.12+ph*.62);sun.intensity=.15+ph*1.05;hemi.intensity=.3+ph*.65;lampLight.intensity=1.5-ph*1.5;}
   labelData.forEach((d,i)=>{const v=d[1].clone().project(camera);labelEls[i].style.left=((v.x*.5+.5)*innerWidth)+'px';labelEls[i].style.top=((-v.y*.5+.5)*innerHeight)+'px';labelEls[i].style.display=v.z<1?'block':'none';});
   renderer.render(scene,camera);}
 animate();
