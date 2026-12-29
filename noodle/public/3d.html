@@ -65,7 +65,7 @@ const $=id=>document.getElementById(id);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 $('scene').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fdcff);
 const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,800);
@@ -74,6 +74,12 @@ const sun=new THREE.DirectionalLight(0xfff1cf,1.55);sun.position.set(45,62,30);s
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-95;sun.shadow.camera.right=95;
 sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;sun.shadow.camera.far=220;sun.shadow.bias=-0.0004;scene.add(sun);
 const warm=new THREE.PointLight(0xffb45e,0,60);warm.position.set(0,8,4);scene.add(warm);
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(380,32,18),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+ uniforms:{top:{value:new THREE.Color(0x3d9be9)},mid:{value:new THREE.Color(0x9fdcff)},bot:{value:new THREE.Color(0xfff3d6)}},
+ vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+ fragmentShader:'varying vec3 vP;uniform vec3 top;uniform vec3 mid;uniform vec3 bot;void main(){float h=normalize(vP).y;vec3 c=h>0.25?mix(mid,top,smoothstep(0.25,0.85,h)):mix(bot,mid,smoothstep(-0.08,0.25,h));gl_FragColor=vec4(c,1.0);}'}));
+scene.add(skyDome);
+const fill=new THREE.DirectionalLight(0xbfe3ff,.38);fill.position.set(-50,34,-42);scene.add(fill);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,c,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));
  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
@@ -338,6 +344,49 @@ function buildInterior(name,type){if(interior)scene.remove(interior);interior=ne
   const chef=person(IX-6,IZ-8.2,0xffffff);scene.remove(chef);chef.position.set(IX-6,0,IZ-8.2);G.add(chef);
   cyl(.55,.6,.7,0xffffff,IX-6,2.85,IZ-8.2,G);}
  const lamp=new THREE.PointLight(0xffc37a,1,40);lamp.position.set(IX,8,IZ);G.add(lamp);
+ // ---- 店內細節加強 ----
+ [[-8.5,'招牌紅燒\n牛肉麵 160','#dc2626'],[0,'清燉牛肉麵\n165','#0f766e'],[8.5,'黃金泡菜 45\n古早味紅茶 30','#d97706']].forEach(p=>{
+  const c=document.createElement('canvas');c.width=512;c.height=330;const g=c.getContext('2d');g.fillStyle=p[2];g.fillRect(0,0,512,330);
+  g.strokeStyle='#fff';g.lineWidth=12;g.strokeRect(16,16,480,298);g.fillStyle='#fff';g.font='900 66px "Noto Sans TC",sans-serif';g.textAlign='center';
+  p[1].split('\n').forEach((t,i)=>g.fillText(t,256,138+i*88));
+  const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(4.7,3),new THREE.MeshStandardMaterial({map:tex}));m.position.set(IX+p[0],4.6,IZ-10.24);G.add(m);});
+ const cf=cyl(.9,.9,.14,0xffffff,IX+11.6,6.6,IZ-10.2,G);cf.rotation.x=Math.PI/2;
+ box(.09,.66,.06,0x111827,IX+11.6,6.78,IZ-10.1,G);const mh=box(.07,.82,.06,0xdc2626,IX+11.85,6.6,IZ-10.08,G);mh.rotation.z=-1.1;
+ box(.2,2.8,5,0x111827,IX-13.2,5,IZ-3,G);
+ box(.12,2.4,4.6,new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:.7}),IX-13.05,5,IZ-3,G);
+ box(5.2,1.15,1.05,0xf8fafc,IX+8,7.9,IZ-9.9,G);
+ for(let i=0;i<6;i++)box(4.6,.08,.07,0xcbd5e1,IX+8,7.55+i*.15,IZ-9.32,G);
+ box(2.8,5.4,1.8,0xe2e8f0,IX+11.8,2.7,IZ-8.4,G);box(2.25,4.2,.14,glassMat,IX+11.8,3.1,IZ-7.45,G);
+ [0xef4444,0xf59e0b,0x22c55e,0x3b82f6].forEach((c,i)=>{for(let j=0;j<3;j++)cyl(.18,.18,.6,c,IX+11.1+j*.68,1.7+i*1.02,IZ-7.32,G);});
+ box(1.5,1.1,.18,0x111827,IX+5.6,3,IZ-6.4,G);
+ box(1.3,.9,.1,new THREE.MeshStandardMaterial({color:0x4ade80,emissive:0x16a34a,emissiveIntensity:.8}),IX+5.6,3,IZ-6.28,G);
+ const numSign=signMesh('取餐 A-128',3.6,1.05,'#111827','#4ade80',72);numSign.position.set(IX-4.5,6.1,IZ-10.24);G.add(numSign);
+ box(4.6,1.25,1.5,0xb45309,IX-11,.85,IZ+3.5,G);
+ [0x7c2d12,0xdc2626,0xf59e0b,0x16a34a].forEach((c,i)=>{cyl(.3,.26,.85,c,IX-12.5+i*1.02,1.9,IZ+3.5,G);
+  cyl(.32,.32,.16,0x111827,IX-12.5+i*1.02,2.4,IZ+3.5,G);});
+ [[-7.5,-.5],[0,.6],[7.5,-.5],[-3.8,5.2],[3.8,5.2]].forEach(t=>{
+  cyl(.2,.18,.55,0xdc2626,IX+t[0]-.55,1.62,IZ+t[1]-.3,G);
+  for(let k=0;k<4;k++){const ch=cyl(.028,.028,.85,0xd6a35c,IX+t[0]-.62+k*.1,1.95,IZ+t[1]-.3,G);ch.rotation.z=.16-k*.1;}
+  box(.62,.34,.42,0xffffff,IX+t[0]+.62,1.53,IZ+t[1]-.42,G);
+  cyl(.13,.15,.52,0x3f2a14,IX+t[0]+.15,1.62,IZ+t[1]+.62,G);});
+ window.__fans=[];
+ [-6,6].forEach(o=>{cyl(.09,.09,1.5,0x334155,IX+o,8.7,IZ,G);
+  const fan=new THREE.Group();fan.position.set(IX+o,7.95,IZ);G.add(fan);
+  for(let i=0;i<4;i++){const holder=new THREE.Group();holder.rotation.y=i*Math.PI/2;fan.add(holder);
+   box(2.5,.07,.62,0xd6c7b2,1.45,0,0,holder);}
+  sph(.34,0x92400e,0,0,0,fan);window.__fans.push(fan);});
+ [[-12,8.8],[12,8.8],[-12,-9]].forEach(p=>{cyl(.55,.42,.8,0xb45309,IX+p[0],.4,IZ+p[1],G);
+  sph(.95,0x22c55e,IX+p[0],1.55,IZ+p[1],G);sph(.62,0x37b24d,IX+p[0]+.55,1.2,IZ+p[1]+.3,G);});
+ cyl(.42,.42,1.15,0x475569,IX+10.8,.58,IZ+9,G);
+ [[0xdc2626,-.15],[0x2563eb,.18]].forEach(u=>{const um=cyl(.05,.3,1.7,u[0],IX+10.8+u[1],1.55,IZ+9,G);um.rotation.z=u[1];});
+ box(5.4,.07,2.6,0x7c2d12,IX,.2,IZ+8.9,G);
+ for(let lv=0;lv<3;lv++){box(5,.18,1.4,0x94a3b8,IX-10.5,2.2+lv*1.55,IZ-9.4,G);
+  for(let j=0;j<4;j++)cyl(.42,.36,.62,[0xe2e8f0,0xfbbf24,0x94a3b8,0xf87171][j],IX-12.2+j*1.15,2.65+lv*1.55,IZ-9.4,G);}
+ box(3.6,1.35,1.9,0x64748b,IX+9.8,.85,IZ-8.9,G);box(3,.25,1.4,0x38bdf8,IX+9.8,1.6,IZ-8.9,G);
+ const flame=sph(.5,new THREE.MeshStandardMaterial({color:0xf97316,emissive:0xea580c,emissiveIntensity:2,transparent:true,opacity:.85}),IX-8.5,1.55,IZ-6.4,G);
+ flame.scale.y=1.5;
+
  for(let x=-8;x<=8;x+=8){cyl(.06,.06,1.6,0x334155,IX+x,8.6,IZ,G);
   sph(.55,new THREE.MeshStandardMaterial({color:0xef4444,emissive:0xdc2626,emissiveIntensity:.8}),IX+x,7.6,IZ,G);}
 }
@@ -436,7 +485,7 @@ $('btn-order').onclick=()=>{let total=0;cart.forEach((q,i)=>total+=q*MENU[i][1])
 // ---------- 夜晚／下雨／煙火／截圖 ----------
 let night=false,raining=false;
 $('btn-night').onclick=()=>{night=!night;$('btn-night').textContent=night?'☀️ 白天':'🌙 夜晚';
- scene.background.set(night?0x101a33:0x9fdcff);sun.intensity=night?.32:1.55;hemi.intensity=night?.34:.85;
+ scene.background.set(night?0x101a33:0x9fdcff);skyDome.visible=!night;fill.intensity=night?.08:.38;sun.intensity=night?.32:1.55;hemi.intensity=night?.34:.85;
  warm.intensity=night?1.25:0;sunBall.visible=!night;
  bulbs.forEach(b=>b.material.emissiveIntensity=night?2.2:.55);
  lanterns.forEach(l=>l.material.emissiveIntensity=night?1.9:.75);
@@ -496,6 +545,7 @@ function animate(){requestAnimationFrame(animate);
  // 動畫：招牌呼吸、燈籠、蒸氣、人物、車流
  mainSign.material.emissiveIntensity=(night?.85:.3)+Math.sin(t*2.4)*.12;
  lanterns.forEach((l,i)=>{l.rotation.z=Math.sin(t*1.8+i)*.09;l.position.y=4.55+Math.sin(t*2.2+i*1.3)*.06;});
+ (window.__fans||[]).forEach(f=>f.rotation.y+=dt*7);
  steam.forEach((s,i)=>{s.position.y=2.6+((t*.55+i*.42)%3.4);s.material.opacity=.45-((t*.55+i*.42)%3.4)*.11;});
  queue.forEach((q,i)=>{q.position.y=Math.abs(Math.sin(t*3+i*1.6))*.05;q.rotation.y=Math.PI+Math.sin(t+i)*.14;});
  students.forEach((st,i)=>{st.position.z+=Math.sin(t*.45+i*2.1)*dt*1.5;st.position.y=Math.abs(Math.sin(t*5.5+i))*.06;});
