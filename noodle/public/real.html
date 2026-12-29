@@ -34,7 +34,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.88;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene=new THREE.Scene();
@@ -53,7 +53,7 @@ scene.add(new THREE.HemisphereLight(0xcfe9ff,0x7a5c3d,.75));
 // 後製：輝光
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.18,.65,.88);
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.12,.6,.9);
 composer.addPass(bloom);composer.addPass(new OutputPass());
 
 // ---------- 程序化 PBR 紋理 ----------
@@ -171,12 +171,12 @@ function loadHuman(url,parent,scale=1.55){
   if(idle){idle.play();}
   if(parent===avatar){avatarActions=actions;avatarState='idle';fallbackAvatar.visible=false;}
  },undefined,err=>console.warn('真人模型載入失敗，保留備援人物',err));}
-loadHuman('https://unpkg.com/three@0.160.0/examples/models/gltf/Xbot.glb',avatar);
+loadHuman('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb',avatar);
 for(let i=0;i<4;i++){const holder=new THREE.Group();
  holder.position.set(3.4-i*.4,0,9.8+i*1.7);holder.rotation.y=Math.PI;scene.add(holder);
  person(0,0,[0xec4899,0x22c55e,0xf59e0b,0x3b82f6][i],0xf2c49b,holder);
- loadHuman(i%2?'https://unpkg.com/three@0.160.0/examples/models/gltf/Michelle.glb'
-  :'https://unpkg.com/three@0.160.0/examples/models/gltf/Xbot.glb',holder,1.5);}
+ loadHuman(i%2?'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Michelle.glb'
+  :'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb',holder,1.5);}
 
 // ---------- 勤益科大 ----------
 function building(x,z,w,h,d,c,name){box(w,h,d,P({map:concreteTex,color:c,roughness:.92}),x,h/2,z);
@@ -252,7 +252,7 @@ let night=false;
 document.getElementById('btn-day').onclick=e=>{night=!night;
  e.target.textContent=night?'☀️ 切換白天':'🌙 切換夜晚';
  scene.background.set(night?0x0d1730:0x8fd3f4);
- sun.intensity=night?.55:2.45;bloom.strength=night?.7:.18;
+ sun.intensity=night?.55:2.45;bloom.strength=night?.65:.12;
  lanterns.forEach(l=>l.material.emissiveIntensity=night?2.1:.9);
  mainSign.material.emissiveIntensity=night?1:.42;};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
