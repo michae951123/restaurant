@@ -180,11 +180,22 @@ tableSet(-8.5,7.4,shop);tableSet(-4.2,7.6,shop);tableSet(4.6,7.6,shop);
 label('🍜 巷口傳奇麵食館',0,14.6,-2);
 
 // ---------- 人物 ----------
-function person(x,z,shirt=0x2563eb,skin=0xffd9b3,parent=scene){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
- cyl(.42,.5,1.05,shirt,0,1.25,0,g);sph(.42,skin,0,2.15,0,g);
- const hair=sph(.44,0x2b2118,0,2.32,-.05,g);hair.scale.y=.72;
- [-.58,.58].forEach(o=>{const a=cyl(.12,.14,.9,shirt,o,1.3,0,g);a.rotation.z=o>0?-.22:.22;});
- [-.22,.22].forEach(o=>cyl(.14,.16,.75,0x334155,o,.38,0,g));
+function person(x,z,shirt=0x2563eb,skin=0xf2c49b,parent=scene){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);
+ const pants=[0x2f3a4a,0x4a3b2c,0x374151,0x5b4a68][Math.abs(Math.round(x+z))%4];
+ // 腿與鞋
+ [-.17,.17].forEach(o=>{cyl(.13,.11,.82,pants,o,.55,0,g);box(.24,.13,.42,0xf8fafc,o,.07,.07,g);box(.25,.06,.44,0xdc2626,o,.03,.07,g);});
+ // 軀幹（衣服）與手臂手掌
+ const torso=cyl(.34,.42,.78,shirt,0,1.32,0,g);torso.scale.z=.72;
+ [-.47,.47].forEach(o=>{const a=cyl(.1,.09,.72,shirt,o,1.32,0,g);a.rotation.z=o>0?-.14:.14;
+  sph(.11,skin,o*1.16,.92,0,g);});
+ // 脖子、頭、頭髮、臉
+ cyl(.11,.12,.18,skin,0,1.8,0,g);
+ const head=sph(.31,skin,0,2.12,0,g);head.scale.set(.92,1.08,.98);
+ const hair=sph(.325,0x2b2118,0,2.24,-.04,g);hair.scale.set(.96,.82,1);
+ box(.5,.2,.1,0x2b2118,0,2.34,.2,g);
+ [-.11,.11].forEach(o=>sph(.035,0x1f2937,o,2.14,.29,g));
+ sph(.045,0xe8a87c,0,2.03,.3,g);
+ const mouth=box(.13,.03,.02,0xb45309,0,1.93,.3,g);
  g.traverse(m=>{if(m.isMesh)m.castShadow=true;});return g;}
 const queue=[];for(let i=0;i<4;i++)queue.push(person(3.4-i*.4,9.6+i*1.7,[0xec4899,0x22c55e,0xf59e0b,0x3b82f6][i]));
 const seated=[];[[-8.5,6.1],[-4.2,9],[4.6,6.2]].forEach((p,i)=>{const s=person(p[0],p[1],[0x7c3aed,0x0f766e,0xbe185d][i]);s.position.y=-.45;seated.push(s);});
@@ -386,6 +397,34 @@ const butterflies=[];for(let i=0;i<10;i++){const bf=new THREE.Group();
  const w2=w1.clone();w2.position.x=.28;bf.add(w2);butterflies.push({bf,w1,w2,seed:i*1.7});}
 const swayTrees=[];scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='SphereGeometry'&&o.material.color&&
  [0x2f9e44,0xf9a8d4,0x37b24d].includes(o.material.color.getHex())&&o.position.y>3)swayTrees.push(o);});
+
+// ===== 真實感升級：材質、車輛、樹木、建築 =====
+// 混凝土與磁磚建築外牆紋理
+const concreteTex=canvasTex((g,w,h)=>{g.fillStyle='#e8e2d6';g.fillRect(0,0,w,h);
+ for(let i=0;i<5200;i++){g.fillStyle=['#ddd4c4','#f2ecdf','#d2c8b4'][i%3];g.fillRect(Math.random()*w,Math.random()*h,3,3);}
+ g.strokeStyle='rgba(120,105,80,.35)';g.lineWidth=2;
+ for(let y=0;y<=h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}},256,256,3,2);
+shopDefs.forEach(sd=>{const panel=box(12.56,7.02,.18,new THREE.MeshStandardMaterial({map:concreteTex,roughness:.92}),sd.x,3.5,4.44);
+ panel.castShadow=false;});
+// 車輛真實化：車燈尾燈後視鏡車牌
+cars.forEach(c=>{box(.18,.34,.5,new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:1.2}),c.dir*2.22,.82,-.58,c.g);
+ box(.16,.3,.46,new THREE.MeshStandardMaterial({color:0xef4444,emissive:0xdc2626,emissiveIntensity:.9}),-c.dir*2.22,.86,.58,c.g);
+ box(.16,.3,.46,new THREE.MeshStandardMaterial({color:0xef4444,emissive:0xdc2626,emissiveIntensity:.9}),-c.dir*2.22,.86,-.58,c.g);
+ box(.7,.42,.08,0xf8fafc,-c.dir*2.24,.55,0,c.g);
+ [-1,1].forEach(o=>box(.34,.22,.12,0x1f2937,.85,1.62,o*1.02,c.g));});
+// 樹木真實化：多層樹冠與枝幹
+function realTree(x,z,s=1,pink=false){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cyl(.2*s,.36*s,2.9*s,0x5b3a22,0,1.45*s,0,g);
+ [[0,4.4,0,2.15],[1.25,3.6,.5,1.5],[-1.2,3.75,-.4,1.45],[.4,5.25,-.5,1.55],[-.5,5.1,.7,1.35]].forEach((b,i)=>{
+  const c=pink?[0xf6a8c9,0xf9c2da,0xf28bb4][i%3]:[0x2e8b47,0x37a355,0x277a3c][i%3];
+  const m=sph(b[3]*s,new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}),b[0]*s,b[1]*s,b[2]*s,g);
+  m.scale.y=.88;swayTrees.push(m);});return g;}
+[[-76,4,1.15,0],[80,4,1.2,1],[-76,27,1.1,0],[76,27,1.15,0],[-24,-30,1.05,1],[22,-24,1.1,0]].forEach(t=>realTree(t[0],t[1],t[2],!!t[3]));
+// 道路真實化：車道反光、井蓋、標誌牌
+[[-58,'限速 30'],[58,'慢行']].forEach(sg=>{cyl(.07,.07,3.6,0x64748b,sg[0],1.8,10.3);
+ const m=signMesh(sg[1],2.7,1.15,'#b91c1c','#fff',72);m.position.set(sg[0],4.05,10.3);scene.add(m);});
+// 建築玻璃反光加強
+glassMat.roughness=.06;glassMat.metalness=.55;glassMat.emissiveIntensity=.42;
 
 // 碰撞盒（防穿模）
 const colliders=[];
