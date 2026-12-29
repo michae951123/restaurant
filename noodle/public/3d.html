@@ -26,6 +26,9 @@ header.collapsed{padding:.55rem .8rem!important}
 <body class="bg-orange-50">
 <div id="loading" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-orange-50"><div class="text-6xl animate-bounce">🍜</div><p class="mt-3 font-black text-slate-800">巷口傳奇開店中…</p><p class="text-xs text-slate-500 mt-1">正在熬湯、擺桌椅、開燈籠</p></div>
 <div class="pointer-events-none fixed inset-0 z-10" style="background:radial-gradient(ellipse at center,transparent 58%,rgba(60,30,5,.22) 100%)"></div>
+<div id="hud" class="fixed right-2 top-2 z-30 rounded-2xl bg-white/92 px-3 py-2 text-xs font-bold text-slate-800 shadow-lg backdrop-blur">
+ <div id="hud-main">💰 1000 · ⭐ Lv.1</div><div id="hud-stats" class="mt-1 font-semibold text-slate-600">🍜 80 · ⚡ 80 · 😊 80</div>
+ <div id="hud-quest" class="mt-1 max-w-[220px] text-[11px] font-semibold text-rose-700">🎯 任務：去咖啡店買一杯咖啡</div></div>
 <div id="scene" class="fixed inset-0"></div>
 <div id="labels" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
 
@@ -51,6 +54,8 @@ header.collapsed{padding:.55rem .8rem!important}
     <button data-place="street" class="place-btn rounded-xl bg-amber-700 px-3 py-2 text-xs font-bold text-white">🛍️ 中山路商圈</button>
     <button data-place="city" class="place-btn rounded-xl bg-indigo-700 px-3 py-2 text-xs font-bold text-white">🏙️ 完整城市</button>
     <button id="btn-enter-shop" class="hidden rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white">🚪 進入店家</button>
+    <button id="btn-buy" class="hidden rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-white">🛒 購買</button>
+    <button id="btn-work" class="hidden rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white">💼 打工賺錢</button>
     <button id="btn-night" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white">🌙 夜晚模式</button>
   </div>
 </header>
@@ -391,7 +396,7 @@ document.getElementById('btn-fireworks').onclick=()=>{ding(520);for(let k=0;k<5;
  for(let i=0;i<42;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:[0xfbbf24,0xf87171,0x60a5fa,0x4ade80,0xe879f9][k%5],transparent:true}));
   m.position.set(cx,cy,cz);const a=Math.random()*Math.PI*2,b=Math.random()*Math.PI-Math.PI/2,sp=5+Math.random()*6;
   fireworks.push({m,vx:Math.cos(a)*Math.cos(b)*sp,vy:Math.sin(b)*sp,vz:Math.sin(a)*Math.cos(b)*sp,life:1.6});scene.add(m);}}
- showInfo('🎆 巷口傳奇慶祝煙火');unlock('fireworks','看煙火');};
+ showInfo('🎆 巷口傳奇慶祝煙火');unlock('fireworks','看煙火');completeQuest(5);};
 // 拍照模式隱藏介面
 let photoMode=false;document.getElementById('btn-photo').onclick=e=>{photoMode=!photoMode;
  document.querySelector('header').style.display=photoMode?'none':'';
@@ -554,6 +559,44 @@ function checkNearShop(){if(insideShop)return;nearShop=null;
  for(const sh of enterables){if(Math.hypot(avatar.position.x-sh.x,avatar.position.z-sh.z)<7){nearShop=sh;break;}}
  if(nearShop){enterBtn.textContent='🚪 進入 '+nearShop.name;enterBtn.classList.remove('hidden');}
  else enterBtn.classList.add('hidden');}
+
+// ===== 最厲害城市模擬器：經濟、狀態、任務 =====
+const sim=JSON.parse(localStorage.getItem('city-sim')||'{"money":1000,"xp":0,"hunger":80,"energy":80,"happy":80,"quest":0}');
+const quests=['去咖啡店買一杯咖啡','在麵店點一碗牛肉麵','去書店買一本書','在任一店家打工一次','去坪林公園散步','看一場煙火','去勤益科大校門口','存到 2000 元'];
+const shopItems={cafe:{name:'拿鐵咖啡',price:90,happy:12,energy:15},tea:{name:'珍珠奶茶',price:65,happy:14,hunger:8},
+ bakery:{name:'菠蘿麵包',price:45,hunger:22,happy:6},pharmacy:{name:'維他命',price:180,energy:25},
+ book:{name:'小說',price:260,happy:18,xp:20},flower:{name:'一束花',price:320,happy:25},
+ hospital:{name:'健康檢查',price:500,energy:40,happy:10},station:{name:'車票',price:120,happy:8},
+ school:{name:'課程',price:0,xp:35,energy:-10}};
+function saveSim(){localStorage.setItem('city-sim',JSON.stringify(sim));renderHud();}
+function renderHud(){const lv=1+Math.floor(sim.xp/100);
+ document.getElementById('hud-main').textContent=`💰 ${sim.money} 元 · ⭐ Lv.${lv}（${sim.xp%100}/100）`;
+ document.getElementById('hud-stats').textContent=`🍜 飽足 ${Math.round(sim.hunger)} · ⚡ 精力 ${Math.round(sim.energy)} · 😊 快樂 ${Math.round(sim.happy)}`;
+ document.getElementById('hud-quest').textContent=sim.quest<quests.length?`🎯 任務 ${sim.quest+1}/${quests.length}：${quests[sim.quest]}`:'🏆 全部任務完成，你是城市傳奇！';}
+function gainXp(n){sim.xp+=n;showInfo(`⭐ 經驗 +${n}`);}
+function completeQuest(i){if(sim.quest===i){sim.quest++;sim.money+=200;gainXp(30);showInfo('🎉 任務完成！獎勵 200 元');ding(990);}saveSim();}
+const buyBtn=document.getElementById('btn-buy'),workBtn=document.getElementById('btn-work');
+function refreshShopButtons(){const on=!!insideShop;buyBtn.classList.toggle('hidden',!on);workBtn.classList.toggle('hidden',!on);
+ if(on){const it=shopItems[insideShop.type];buyBtn.textContent=`🛒 買${it.name} ${it.price}元`;}}
+buyBtn.onclick=()=>{if(!insideShop)return;const it=shopItems[insideShop.type];
+ if(sim.money<it.price){showInfo('💸 錢不夠，先去打工賺錢吧');return;}
+ sim.money-=it.price;sim.hunger=Math.min(100,sim.hunger+(it.hunger||0));sim.energy=Math.max(0,Math.min(100,sim.energy+(it.energy||0)));
+ sim.happy=Math.min(100,sim.happy+(it.happy||0));if(it.xp)gainXp(it.xp);
+ showInfo(`✅ 買了${it.name}，花了 ${it.price} 元`);ding(760);
+ if(insideShop.type==='cafe')completeQuest(0);if(insideShop.type==='book')completeQuest(2);saveSim();};
+workBtn.onclick=()=>{if(!insideShop)return;if(sim.energy<20){showInfo('😴 太累了，先買咖啡或休息');return;}
+ sim.energy-=20;const pay=260+Math.floor(Math.random()*160);sim.money+=pay;gainXp(15);
+ showInfo(`💼 在${insideShop.name}打工，賺了 ${pay} 元`);ding(880);completeQuest(3);
+ if(sim.money>=2000)completeQuest(7);saveSim();};
+// 狀態隨時間下降、任務地點偵測
+let simTick=0;
+function simUpdate(dt){simTick+=dt;if(simTick<5)return;simTick=0;
+ sim.hunger=Math.max(0,sim.hunger-.7);sim.energy=Math.max(0,sim.energy-.5);sim.happy=Math.max(0,sim.happy-.4);
+ if(sim.hunger<25)showInfo('🍜 肚子餓了，去買東西吃吧');if(sim.energy<25)showInfo('⚡ 精力低，喝咖啡或休息');
+ if(Math.hypot(avatar.position.x+125,avatar.position.z-52)<22)completeQuest(4);
+ if(Math.hypot(avatar.position.x+125,avatar.position.z-18)<14)completeQuest(6);
+ saveSim();}
+renderHud();
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w||keys.a||keys.s||keys.d||joyVec.x||joyVec.y)followPlayer=true; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
@@ -564,7 +607,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   if(insideShop){avatar.position.x=Math.max(IX-11.5,Math.min(IX+11.5,avatar.position.x));avatar.position.z=Math.max(IZ-8.5,Math.min(IZ+8.5,avatar.position.z));}else{avatar.position.x=Math.max(-175,Math.min(215,avatar.position.x));avatar.position.z=Math.max(-70,Math.min(70,avatar.position.z));}
   steam.forEach((p,i)=>{p.position.y+=dt*.55;p.material.opacity=.55-((p.position.y-1.7)%1.4)*.3;if(p.position.y>3.1)p.position.y=1.7;});
   lanterns.forEach((l,i)=>{l.rotation.z=Math.sin(t*1.6+i)*.08;});
-  checkNearShop();
+  checkNearShop();simUpdate(dt);refreshShopButtons();
   if(!fp&&followPlayer)target.lerp(new THREE.Vector3(avatar.position.x,2.2,avatar.position.z),.1);
   if(fp){camera.position.set(avatar.position.x,2.05,avatar.position.z);camera.lookAt(avatar.position.x+Math.sin(yaw)*8,1.8,avatar.position.z-Math.cos(yaw)*8);}
   else{camera.position.set(target.x+Math.sin(yaw)*Math.cos(pitch)*dist,target.y+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*Math.cos(pitch)*dist);camera.lookAt(target);}
