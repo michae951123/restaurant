@@ -12,19 +12,24 @@ const emit = defineEmits(['add-to-cart', 'close'])
 
 // 預設選項狀態
 const selectedPortion = ref('正常')
+const selectedIce = ref('正常冰')
+const selectedSugar = ref('正常甜')
 const selectedNoodle = ref('細麵')
 const selectedSpicy = ref('不辣')
 const customNote = ref('') // 客製化備註
 
 function handleConfirm() {
+  const isNoodle = props.item.category === 'noodle'
+  const isDrink = props.item.category === 'drink'
+  const extra = isNoodle && selectedPortion.value.includes('+NT$ 20') ? 20 : 0
   emit('add-to-cart', {
     ...props.item,
-    options: {
-      portion: selectedPortion.value,
-      noodle: selectedNoodle.value,
-      spicy: selectedSpicy.value,
-      note: customNote.value.trim()
-    }
+    price: props.item.price + extra,
+    options: isNoodle
+      ? { portion: selectedPortion.value, noodle: selectedNoodle.value, spicy: selectedSpicy.value, note: customNote.value.trim() }
+      : isDrink
+        ? { ice: selectedIce.value, sugar: selectedSugar.value, note: customNote.value.trim() }
+        : { note: customNote.value.trim() }
   })
 }
 </script>
@@ -39,7 +44,7 @@ function handleConfirm() {
 
       <div class="space-y-4 mb-6">
         <!-- 份量選擇 -->
-        <div>
+        <div v-if="item.category === 'noodle'">
           <label class="block text-sm font-semibold text-gray-700 mb-2">份量大小</label>
           <div class="grid grid-cols-2 gap-2">
             <button 
@@ -53,7 +58,7 @@ function handleConfirm() {
         </div>
 
         <!-- 麵條選擇 -->
-        <div>
+        <div v-if="item.category === 'noodle'">
           <label class="block text-sm font-semibold text-gray-700 mb-2">麵條種類</label>
           <div class="grid grid-cols-3 gap-2">
             <button 
@@ -67,7 +72,7 @@ function handleConfirm() {
         </div>
 
         <!-- 辣度選擇 -->
-        <div>
+        <div v-if="item.category === 'noodle'">
           <label class="block text-sm font-semibold text-gray-700 mb-2">辣度調整</label>
           <div class="grid grid-cols-3 gap-2">
             <button 
@@ -80,6 +85,15 @@ function handleConfirm() {
           </div>
         </div>
 
+        <div v-if="item.category === 'drink'">
+          <label class="block text-sm font-semibold text-gray-700 mb-2">冰塊／甜度</label>
+          <div class="grid grid-cols-3 gap-2 mb-2">
+            <button v-for="i in ['正常冰','少冰','去冰']" :key="i" @click="selectedIce=i" :class="selectedIce===i?'bg-orange-500 text-white shadow-sm':'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="py-2 rounded-xl text-sm font-medium">{{ i }}</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button v-for="sg in ['正常甜','半糖','無糖']" :key="sg" @click="selectedSugar=sg" :class="selectedSugar===sg?'bg-orange-500 text-white shadow-sm':'bg-gray-100 text-gray-600 hover:bg-gray-200'" class="py-2 rounded-xl text-sm font-medium">{{ sg }}</button>
+          </div>
+        </div>
         <!-- 特殊需求備註 -->
         <div>
           <label class="block text-sm font-semibold text-gray-700 mb-2">特殊需求備註</label>
