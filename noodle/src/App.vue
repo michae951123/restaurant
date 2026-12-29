@@ -142,7 +142,7 @@ function submitOrder() {
           <div>
             <h1 class="font-black text-xl text-gray-900 tracking-wide">巷口傳奇麵食館</h1>
             <p class="text-xs text-gray-500">巷弄間的美味傳說 · 匠心手作</p>
-            <p class="text-xs text-orange-600 mt-0.5">地址／營業時間：待我補充 · 線上點餐為課程示範</p>
+            <p class="text-xs text-orange-600 mt-0.5">地址／營業時間：待我補充 · 線上點餐為課程示範 · <a href="3d.html" target="_blank" rel="noopener" class="underline font-bold">逛 3D 麵店</a></p>
           </div>
         </div>
         
