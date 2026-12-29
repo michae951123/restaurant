@@ -173,8 +173,8 @@ const panel=document.getElementById('panel');
 function openPanel(){panel.classList.remove('hidden');}
 document.getElementById('btn-menu').onclick=openPanel;
 document.getElementById('btn-close').onclick=()=>panel.classList.add('hidden');
-document.getElementById('btn-inside').onclick=()=>{shop.visible=false;setView(0,.72,innerWidth<640?36:24,new THREE.Vector3(0,1,-4));document.querySelector('header').classList.add('collapsed');avatar.position.set(0,0,-1);};
-document.getElementById('btn-outside').onclick=()=>{shop.visible=true;setView(0,.48,innerWidth<640?44:30,new THREE.Vector3(0,2.5,1));avatar.position.set(0,0,11);};
+document.getElementById('btn-inside').onclick=()=>{shop.visible=false;setInsideMode(true);setView(0,.38,innerWidth<640?17:15,new THREE.Vector3(0,2.2,-5));showInfo('🚪 歡迎光臨巷口傳奇，你現在在店裡面');document.querySelector('header').classList.add('collapsed');avatar.position.set(0,0,-1);};
+document.getElementById('btn-outside').onclick=()=>{shop.visible=true;setInsideMode(false);setView(0,.48,innerWidth<640?44:30,new THREE.Vector3(0,2.5,1));avatar.position.set(0,0,11);};
 let night=false;
 document.getElementById('btn-night').onclick=e=>{night=!night;scene.background.set(night?0x0f172a:0xbae6fd);scene.fog.color.set(night?0x0f172a:0xbae6fd);sun.intensity=night?.18:1.15;hemi.intensity=night?.32:.95;lampLight.intensity=night?1.6:0;lanterns.forEach(l=>l.material.emissiveIntensity=night?1.6:.55);e.target.textContent=night?'☀️ 白天模式':'🌙 夜晚模式';};
 
@@ -322,6 +322,18 @@ for(let x=-26;x<=-14;x+=3){box(.12,.03,2.6,0xffffff,x,.15,11.5);box(1.9,.65,.7,[
 // 雲朵
 const clouds=[];for(let i=0;i<9;i++){const g=new THREE.Group();g.position.set(-70+i*17,26+((i*7)%8),-34-((i*5)%12));scene.add(g);
  [[0,0,0,3.2],[3,-.3,.5,2.4],[-3,-.4,.3,2.2]].forEach(o=>{const m=new THREE.Mesh(new THREE.SphereGeometry(o[3],16,12),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.92}));m.position.set(o[0],o[1],o[2]);m.scale.y=.55;g.add(m);});clouds.push(g);}
+
+// 進店時隱藏店外街道，只留店內
+let insideHidden=[];
+function setInsideMode(on){
+ if(on){insideHidden=[];scene.traverse(o=>{if(o.isMesh||o.isGroup||o.isPoints){const wp=new THREE.Vector3();o.getWorldPosition(wp);
+   if((Math.abs(wp.x)>14||wp.z>8.5||wp.z<-14)&&o.visible){o.visible=false;insideHidden.push(o);}}});
+  document.getElementById('labels').style.display='none';scene.background.set(0xfff7ed);scene.fog.color.set(0xfff7ed);}
+ else{insideHidden.forEach(o=>o.visible=true);insideHidden=[];document.getElementById('labels').style.display='';scene.background.set(night?0x0f172a:0xbae6fd);scene.fog.color.copy(scene.background);}
+}
+// 店內高牆與天花板邊框
+box(24,8,.35,0xfff7ed,0,4,-10.7);box(.35,8,14,0xfff7ed,-12,4,-4);box(.35,8,14,0xfff7ed,12,4,-4);
+box(24,.35,14,0xfde68a,0,8.1,-4);const frontWall=new THREE.Mesh(new THREE.PlaneGeometry(24,8),new THREE.MeshStandardMaterial({color:0xfff7ed,side:THREE.BackSide}));frontWall.position.set(0,4,2.8);scene.add(frontWall);
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
