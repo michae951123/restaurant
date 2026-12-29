@@ -95,7 +95,7 @@ function signMesh(text,w,h,bg,fg='#fff',fs=92){const c=document.createElement('c
  g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
  g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=10;g.strokeRect(14,14,c.width-28,c.height-28);
  g.fillStyle=fg;g.font=`900 ${fs}px "Noto Sans TC",sans-serif`;g.textAlign='center';g.textBaseline='middle';
- g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=8;g.shadowOffsetY=4;g.fillText(text,c.width/2,c.height/2+4);
+ g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=8;g.shadowOffsetY=4;text.split('\n').forEach((line,i,arr)=>g.fillText(line,c.width/2,c.height/2+4+(i-(arr.length-1)/2)*fs*1.08));
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.3}));}
 const labels=[];
@@ -285,6 +285,57 @@ car(-52,14,0xef4444,1);car(8,14,0x3b82f6,1);car(48,20.4,0xf59e0b,-1);car(-24,20.
 const delivery=new THREE.Group();delivery.position.set(16,0,11.8);scene.add(delivery);
 box(2.3,.65,.78,0x22c55e,0,.72,0,delivery);box(1,1,1,0xf97316,-.8,1.42,0,delivery);
 const rider=person(0,0,0x16a34a);scene.remove(rider);rider.position.set(.28,.55,0);delivery.add(rider);
+
+// ===== 全畫面細節升級 =====
+// 人行道磁磚與路緣
+const tileTex=canvasTex((g,w,h)=>{g.fillStyle='#e8dcc4';g.fillRect(0,0,w,h);g.strokeStyle='#c9b896';g.lineWidth=3;
+ for(let i=0;i<=w;i+=42){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}},256,256,30,1.4);
+box(190,.2,5,new THREE.MeshStandardMaterial({map:tileTex,roughness:.9}),0,.1,8.2);
+box(190,.34,.5,0x94a3b8,0,.17,10.85);box(190,.34,.5,0x94a3b8,0,.17,23.4);
+// 水溝蓋、機車停車格與機車
+for(let x=-80;x<=84;x+=16){const mh=cyl(.85,.85,.07,0x475569,x,.17,12.1);mh.scale.z=.72;}
+for(let x=-34;x<=-18;x+=4)box(.18,.04,3.4,0xffffff,x,.17,12.4);
+[[-31,0xdc2626],[-26,0x2563eb],[-21,0x111827],[31,0xf59e0b],[36,0x22c55e]].forEach(m=>{
+ const g=new THREE.Group();g.position.set(m[0],0,12.3);scene.add(g);
+ box(2.1,.62,.72,m[1],0,.68,0,g);box(.95,.85,.85,0x1f2937,-.62,1.18,0,g);
+ [[-.82],[.82]].forEach(w=>{const wh=cyl(.4,.4,.24,0x111827,w[0],.4,.32,g);wh.rotation.x=Math.PI/2;});
+ const mir=cyl(.04,.04,.8,0x334155,.95,1.45,.3,g);mir.rotation.z=-.4;sph(.14,0xe2e8f0,1.12,1.85,.3,g);});
+// 街道串燈（跨街）
+const stringBulbs=[];
+for(let sx=-48;sx<=56;sx+=26){for(let i=0;i<=12;i++){const x=sx+i*1.9,y=8.6-Math.sin(i/12*Math.PI)*1.15;
+ const b=sph(.17,new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:.9}),x,y,8.6);stringBulbs.push(b);}}
+// 店家外牆細節：冷氣、招牌旗、花箱、長椅、垃圾桶
+shopDefs.forEach(sd=>{box(1.7,1.05,.75,0xe2e8f0,sd.x+4.6,5.2,4.85);
+ for(let i=0;i<4;i++)box(1.45,.09,.06,0x94a3b8,sd.x+4.6,4.9+i*.22,5.25);
+ const flag=signMesh(sd.name.slice(0,4),1.15,3.4,sd.bg,'#fff',120);flag.position.set(sd.x-6.6,5.2,5.4);flag.rotation.y=.5;scene.add(flag);
+ box(4.6,.75,1,0xb45309,sd.x-2.8,.55,5.6);
+ for(let j=0;j<6;j++)sph(.24,new THREE.MeshStandardMaterial({color:flowerC[j%5],emissive:flowerC[j%5],emissiveIntensity:.35}),sd.x-4.6+j*.72,1.12,5.6);});
+[-14,14,44,-44].forEach(x=>{box(3.6,.22,1.15,0xb45309,x,.85,7);box(3.6,.8,.18,0x92400e,x,1.45,6.5);
+ [-1.5,1.5].forEach(o=>box(.24,.85,1,0x475569,x+o,.43,7));
+ cyl(.48,.42,1.15,0x16a34a,x+2.6,.58,7);cyl(.52,.52,.16,0x14532d,x+2.6,1.22,7);});
+// 麵店外牆細節：價目立牌、紅布條、騎樓柱
+const board=signMesh('今日特餐\n紅燒牛肉麵 160',3.1,2.1,'#fff7ed','#b91c1c',72);
+board.position.set(-12.8,1.55,8.6);board.rotation.y=.42;scene.add(board);
+box(3.3,2.3,.16,0x92400e,-12.85,1.5,8.5).rotation.y=.42;
+const banner=signMesh('🎉 學生憑證 9 折 · 加麵免費',13,1.15,'#dc2626','#fff7d6',66);
+banner.position.set(0,3.1,8.42);scene.add(banner);
+[-11.4,11.4].forEach(x=>{box(1.05,5.6,1.05,0xe7c9a8,x,2.8,8.2);box(1.3,.5,1.3,0xb91c1c,x,5.75,8.2);});
+// 校園噴水池與校訓石
+cyl(4.6,5,.75,0x94a3b8,-38,.38,-47);cyl(4.15,4.15,.3,new THREE.MeshStandardMaterial({color:0x38bdf8,roughness:.15,metalness:.3}),-38,.78,-47);
+cyl(.4,.55,2.6,0x64748b,-38,1.7,-47);sph(.75,0xbae6fd,-38,3.35,-47);
+const motto=signMesh('勤益 · 創新 · 卓越',7.5,1.5,'#334155','#fde68a',76);motto.position.set(-24.5,2.4,-42);motto.rotation.y=.5;scene.add(motto);
+box(8,2.9,.7,0x475569,-24.6,1.45,-42.3).rotation.y=.5;
+// 公園長椅路燈鴨子
+[[38,-42],[58,-40],[72,-56],[40,-64]].forEach(p=>{box(3.8,.22,1.2,0xb45309,p[0],.85,p[1]);
+ box(3.8,.85,.18,0x92400e,p[0],1.5,p[1]-.55);cyl(.09,.12,4.4,0x334155,p[0]+2.6,2.2,p[1]);
+ const lb=sph(.3,new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:.8}),p[0]+2.6,4.55,p[1]);bulbs.push(lb);});
+const ducks=[];for(let i=0;i<5;i++){const d=new THREE.Group();d.position.set(40+i*2.6,.42,-50+(i%3)*2.4);scene.add(d);
+ const bd=sph(.42,0xffffff,0,0,0,d);bd.scale.set(1.35,.8,.9);sph(.26,0xffffff,.55,.34,0,d);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,10),mat(0xf59e0b));beak.position.set(.88,.3,0);beak.rotation.z=-Math.PI/2;d.add(beak);ducks.push(d);}
+// 建築窗框與屋頂水塔（商圈）
+shopDefs.forEach(sd=>{box(5,4,.14,0xffffff,sd.x-2.8,2.4,4.5);cyl(.85,.85,1.5,0x94a3b8,sd.x+3.6,10.6,-3.5);});
+// 樹木變化：校園與街道補樹
+[[-70,6],[-58,6],[74,6],[84,6],[-70,26],[66,26]].forEach((p,i)=>tree(p[0],p[1],1.15,i%2===0));
 
 // ---------- 玩家與鏡頭 ----------
 const avatar=person(0,13.5,0xdc2626);label('🧑 你',0,3.4,13.5);
@@ -487,7 +538,7 @@ let night=false,raining=false;
 $('btn-night').onclick=()=>{night=!night;$('btn-night').textContent=night?'☀️ 白天':'🌙 夜晚';
  scene.background.set(night?0x101a33:0x9fdcff);skyDome.visible=!night;fill.intensity=night?.08:.38;sun.intensity=night?.32:1.55;hemi.intensity=night?.34:.85;
  warm.intensity=night?1.25:0;sunBall.visible=!night;
- bulbs.forEach(b=>b.material.emissiveIntensity=night?2.2:.55);
+ bulbs.forEach(b=>b.material.emissiveIntensity=night?2.2:.55);stringBulbs.forEach(b=>b.material.emissiveIntensity=night?2.6:.9);
  lanterns.forEach(l=>l.material.emissiveIntensity=night?1.9:.75);
  mainSign.material.emissiveIntensity=night?.85:.3;toast(night?'🌙 夜晚的勤益商圈，燈籠亮起來了':'☀️ 白天');};
 const rainGeo=new THREE.BufferGeometry();const rainPos=new Float32Array(900*3);
@@ -549,6 +600,7 @@ function animate(){requestAnimationFrame(animate);
  steam.forEach((s,i)=>{s.position.y=2.6+((t*.55+i*.42)%3.4);s.material.opacity=.45-((t*.55+i*.42)%3.4)*.11;});
  queue.forEach((q,i)=>{q.position.y=Math.abs(Math.sin(t*3+i*1.6))*.05;q.rotation.y=Math.PI+Math.sin(t+i)*.14;});
  students.forEach((st,i)=>{st.position.z+=Math.sin(t*.45+i*2.1)*dt*1.5;st.position.y=Math.abs(Math.sin(t*5.5+i))*.06;});
+ ducks.forEach((d,i)=>{d.position.x+=Math.sin(t*.5+i*2)*dt*.8;d.rotation.y=Math.sin(t*.5+i*2)>0?0:Math.PI;});
  pigeons.forEach((p,i)=>{p.position.x+=Math.sin(t*.7+i*2.4)*dt*1.1;p.rotation.y=Math.sin(t*.7+i*2.4)>0?0:Math.PI;});
  clouds.forEach((cl,i)=>{cl.position.x+=dt*(.7+i*.08);if(cl.position.x>135)cl.position.x=-135;});
  tlT+=dt;const phase=Math.floor(tlT/3.2)%3;
