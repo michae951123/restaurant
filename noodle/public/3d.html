@@ -258,6 +258,46 @@ function car(x,z,c,dir){const g=new THREE.Group();g.position.set(x,0,z);scene.ad
 car(-40,14,0xef4444,1);car(10,14,0x3b82f6,1);car(45,20,0xf59e0b,-1);car(-15,20,0x22c55e,-1);car(65,14,0xa855f7,1);
 // park corner
 box(20,.18,14,0x4ade80,-46,.09,14);for(let i=0;i<8;i++){const x=-53+ (i%4)*4.5,z=10+Math.floor(i/4)*7;cyl(.22,.3,2.2,0x78350f,x,1.1,z);const t=new THREE.Mesh(new THREE.SphereGeometry(1.7,16,12),mat(0x16a34a));t.position.set(x,3.4,z);t.castShadow=true;scene.add(t);}
+
+// ===== 店內生活細節 =====
+const fans=[];
+// 地磚
+for(let x=-10;x<=10;x+=2)for(let z=-9;z<=1;z+=2)box(1.92,.03,1.92,(x+z)%4?0xfef3c7:0xfde68a,x,.16,z);
+// 牆面菜單海報
+function poster(x,y,z,text,bg){const c=document.createElement('canvas');c.width=512;c.height=320;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,320);g.fillStyle='#fff';g.font='900 64px "Noto Sans TC",sans-serif';g.textAlign='center';text.split('\n').forEach((t,i)=>g.fillText(t,256,125+i*82));
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.75),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);scene.add(m);return m;}
+poster(-6,4.2,-10.2,'招牌紅燒\n牛肉麵 160','#dc2626');poster(0,4.2,-10.2,'清燉牛肉麵\n165','#0f766e');poster(6,4.2,-10.2,'黃金泡菜 45\n古早味紅茶 30','#d97706');
+// 時鐘、電視、冷氣
+const clockFace=cyl(.85,.85,.12,0xffffff,9.5,5.4,-10.15);clockFace.rotation.x=Math.PI/2;box(.08,.62,.05,0x111827,9.5,5.55,-10.05);const minHand=box(.06,.78,.05,0xdc2626,9.72,5.4,-10.04);minHand.rotation.z=-1.1;
+box(4.6,2.6,.18,0x111827,-11.35,4.6,-4).rotation.y=Math.PI/2;const tv=box(.1,2.25,4.2,0x38bdf8,-11.2,4.6,-4);
+box(4.8,1.1,1,0xf8fafc,7,6.4,-9.8);for(let i=0;i<6;i++)box(4.2,.07,.06,0xcbd5e1,7,6.05+i*.14,-9.25);
+// 飲料冰箱
+box(2.6,5,1.6,0xe2e8f0,10.2,2.5,-8.6);box(2.1,3.9,.12,0xbae6fd,10.2,2.9,-7.75);
+[0xef4444,0xf59e0b,0x22c55e,0x3b82f6].forEach((c,i)=>{for(let j=0;j<3;j++)cyl(.17,.17,.55,c,9.55+j*.62,1.55+i*.95,-7.62);});
+// 收銀台 POS + 號碼牌
+box(3.4,1.25,1.5,0x7c2d12,8.6,.65,-4.5);box(1.15,.85,.1,0x111827,8.2,1.75,-4.7).rotation.x=-.25;box(.95,.62,.06,0x4ade80,8.2,1.78,-4.62).rotation.x=-.25;
+poster(8.6,3.6,-5.35,'取餐號碼\nA-128','#111827').scale.set(.62,.62,1);
+// 醬料台
+box(4.6,1.05,1.2,0x92400e,-9.3,.55,-8.8);
+[0xdc2626,0x111827,0xf59e0b,0x16a34a,0xffffff].forEach((c,i)=>{cyl(.2,.24,.62,c,-10.8+i*.75,1.4,-8.8);cyl(.12,.12,.18,0x334155,-10.8+i*.75,1.8,-8.8);});
+// 廚房層架、鍋具、爐火、水槽
+for(let y=2.6;y<=4.6;y+=1){box(6,.14,1,0x94a3b8,-7,y,-9.7);for(let i=0;i<4;i++)cyl(.34,.28,.42,[0xe2e8f0,0xfca5a5,0xfde68a,0xa7f3d0][i],-9.3+i*1.55,y+.3,-9.7);}
+box(2.6,.9,1.5,0x475569,-3.8,.45,-8.9);[-4.45,-3.15].forEach(x=>{cyl(.48,.48,.1,0x111827,x,.96,-8.9);const f=new THREE.Mesh(new THREE.ConeGeometry(.34,.55,16),new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:1.6,transparent:true,opacity:.85}));f.position.set(x,1.25,-8.9);scene.add(f);fans.push(f);});
+box(2.4,.75,1.3,0xcbd5e1,-.6,.4,-8.9);box(1.9,.12,.9,0x64748b,-.6,.82,-8.9);cyl(.07,.07,.8,0x94a3b8,-.6,1.25,-9.35);
+// 每桌筷子筒、衛生紙、醬油瓶
+[[-6.5,6.2],[6.2,6.2],[-4,-2.5],[2.5,-3.5],[7,-2.5],[-7.5,-5.5]].forEach(t=>{
+ cyl(.16,.18,.42,0xdc2626,t[0]+.62,1.35,t[1]+.25);for(let i=0;i<4;i++)box(.035,.62,.035,0xd6a35c,t[0]+.55+i*.06,1.72,t[1]+.25);
+ box(.52,.24,.34,0xffffff,t[0]-.58,1.27,t[1]+.3);box(.3,.16,.05,0xbae6fd,t[0]-.58,1.46,t[1]+.3);
+ cyl(.11,.13,.42,0x451a03,t[0]+.25,1.36,t[1]-.55);});
+// 吊扇與吊燈
+[-5,0,5].forEach(x=>{cyl(.06,.06,1.2,0x334155,x,6.6,-4);const fan=new THREE.Group();fan.position.set(x,5.95,-4);scene.add(fan);
+ for(let i=0;i<3;i++){const blade=box(2.2,.06,.42,0xb45309,1.05,0,0,fan);const holder=new THREE.Group();holder.rotation.y=i*Math.PI*2/3;fan.add(holder);holder.add(blade);blade.position.set(1.05,0,0);}
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.3,14,12),new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:1.2}));bulb.position.y=-.35;fan.add(bulb);fans.push(fan);});
+// 坐著吃麵的客人
+[[-4,-1.2,0x2563eb],[3.8,-3.5,0xec4899],[7,-1.2,0x16a34a]].forEach(c=>{const g=person(c[0],c[1],c[2]);g.position.y=-.35;g.rotation.y=Math.PI;});
+// 盆栽與門口傘架
+[[-10.6,.4],[10.6,.4]].forEach(p=>{cyl(.45,.35,.7,0xb45309,p[0],.35,p[1]);const t=new THREE.Mesh(new THREE.SphereGeometry(.85,16,12),mat(0x22c55e));t.position.set(p[0],1.35,p[1]);t.castShadow=true;scene.add(t);});
+cyl(.42,.38,1,0x64748b,9.8,.5,.6);[0xef4444,0x3b82f6].forEach((c,i)=>{const u=new THREE.Mesh(new THREE.ConeGeometry(.34,1.25,12),mat(c));u.position.set(9.65+i*.3,1.25,.6);u.rotation.z=i?.18:-.15;scene.add(u);});
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   const sp=7*dt; if(keys.w)avatar.position.z-=sp; if(keys.s)avatar.position.z+=sp; if(keys.a)avatar.position.x-=sp; if(keys.d)avatar.position.x+=sp;
@@ -275,6 +315,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   if(serveT<1){serveT=Math.min(1,serveT+dt*.45);serveBowl.position.lerpVectors(serveFrom,serveTo,serveT);serveBowl.position.y+=Math.sin(serveT*Math.PI)*1.6;if(serveT>=1)setTimeout(()=>serveBowl.visible=false,2500);}
   cars.forEach(c=>{c.g.position.x+=c.dir*c.speed*dt;if(c.g.position.x>78)c.g.position.x=-78;if(c.g.position.x<-78)c.g.position.x=78;});
   const tlPhase=Math.floor(t/2.4)%3;tlLights.forEach((l,i)=>l.material.emissiveIntensity=i===tlPhase?2:.12);
+  fans.forEach((f,i)=>{if(f.isGroup)f.rotation.y+=dt*7;else f.scale.y=1+Math.sin(t*14+i)*.18;});
   if(dayCycle){const ph=(Math.sin(t*.12)+1)/2;scene.background.setHSL(.58,.75,.12+ph*.62);scene.fog.color.copy(scene.background);sun.intensity=.15+ph*1.05;hemi.intensity=.3+ph*.65;lampLight.intensity=1.5-ph*1.5;}
   labelData.forEach((d,i)=>{const v=d[1].clone().project(camera);labelEls[i].style.left=((v.x*.5+.5)*innerWidth)+'px';labelEls[i].style.top=((-v.y*.5+.5)*innerHeight)+'px';labelEls[i].style.display=v.z<1?'block':'none';});
   renderer.render(scene,camera);}
