@@ -369,19 +369,28 @@ $('btn-collapse').onclick=()=>{const b=$('panel-body'),hide=b.classList.toggle('
 const IX=320,IZ=0;let interior=null,insideShop=null,nearShop=null,returnPos=null,insideNoodle=false;
 const enterables=shopDefs.map(sd=>({x:sd.x,z:6.5,name:sd.name,type:sd.type}))
  .concat([{x:9,z:24,name:'🏪 便利商店',type:'mart'}]);
+const THEMES={noodle:{wall:0xffe8cc,accent:0xb91c1c,posters:[['招牌紅燒\n牛肉麵 160','#dc2626'],['清燉牛肉麵\n165','#0f766e'],['黃金泡菜 45\n古早味紅茶 30','#d97706']]},
+ cafe:{wall:0xf3e2c7,accent:0x7c2d12,posters:[['拿鐵咖啡\n90','#7c2d12'],['手沖單品\n120','#92400e'],['可頌＋咖啡\n150','#b45309']]},
+ tea:{wall:0xffe0ec,accent:0xbe185d,posters:[['珍珠奶茶\n65','#be185d'],['黑糖珍珠鮮奶\n75','#9d174d'],['半糖少冰\n學生最愛','#db2777']]},
+ bakery:{wall:0xfff0d6,accent:0xb45309,posters:[['菠蘿麵包\n45','#b45309'],['每日現烤\n下午出爐','#d97706'],['吐司 60\n蛋糕 85','#92400e']]},
+ pharmacy:{wall:0xd9f5ec,accent:0x0f766e,posters:[['維他命\n180','#0f766e'],['口罩酒精\n防疫專區','#14b8a6'],['健康諮詢\n免費','#0d9488']]},
+ book:{wall:0xdbeafe,accent:0x1d4ed8,posters:[['暢銷小說\n260','#1d4ed8'],['漫畫新刊\n到貨','#2563eb'],['文具用品\n特價中','#1e40af']]},
+ flower:{wall:0xf3e8ff,accent:0xbe185d,posters:[['一束花\n320','#be185d'],['玫瑰百合\n向日葵','#db2777'],['畢業花束\n預訂中','#9d174d']]},
+ mart:{wall:0xd9f5ec,accent:0x0f766e,posters:[['御飯糰\n42','#0f766e'],['第二件\n六折','#059669'],['咖啡寄杯\n優惠','#0d9488']]}};
 function buildInterior(name,type){if(interior)scene.remove(interior);interior=new THREE.Group();scene.add(interior);
+ const theme=THEMES[type]||THEMES.noodle;
  const G=interior;
- const floorTex=canvasTex((g,w,h)=>{g.fillStyle='#fef3c7';g.fillRect(0,0,w,h);g.strokeStyle='#e7c9a8';g.lineWidth=3;
+ const floorTex=canvasTex((g,w,h)=>{g.fillStyle='#f7dfae';g.fillRect(0,0,w,h);g.strokeStyle='#d9ae72';g.lineWidth=3;
   for(let i=0;i<=w;i+=42){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}},256,256,6,5);
  const fl=new THREE.Mesh(new THREE.BoxGeometry(27,.3,21),new THREE.MeshStandardMaterial({map:floorTex,roughness:.7}));
  fl.position.set(IX,0,IZ);fl.receiveShadow=true;G.add(fl);
- box(27,9.5,.4,0xfff7ed,IX,4.75,IZ-10.5,G);box(.4,9.5,21,0xffedd5,IX-13.5,4.75,IZ,G);
- box(.4,9.5,21,0xffedd5,IX+13.5,4.75,IZ,G);box(27,.4,21,0xfde68a,IX,9.5,IZ,G);
+ box(27,9.5,.4,theme.wall,IX,4.75,IZ-10.5,G);box(.4,9.5,21,theme.wall,IX-13.5,4.75,IZ,G);
+ box(.4,9.5,21,theme.wall,IX+13.5,4.75,IZ,G);box(27,.4,21,0xfde68a,IX,9.5,IZ,G);
  const fw=new THREE.Mesh(new THREE.PlaneGeometry(27,9.5),
-  new THREE.MeshStandardMaterial({color:0xfff7ed,side:THREE.BackSide}));fw.position.set(IX,4.75,IZ+10.5);G.add(fw);
+  new THREE.MeshStandardMaterial({color:theme.wall,side:THREE.BackSide}));fw.position.set(IX,4.75,IZ+10.5);G.add(fw);
  const sign=signMesh(name,14,2.6,'#7c2d12','#fff7d6',104);sign.position.set(IX,7.4,IZ-10.2);G.add(sign);
- box(15,1.7,2.6,0x92400e,IX,1.05,IZ-6.4,G);box(15.5,.28,3,0xfde68a,IX,2,IZ-6.4,G);
- const clerk=person(IX+3.4,IZ-8.4,0xdc2626);scene.remove(clerk);clerk.position.set(IX+3.4,0,IZ-8.4);G.add(clerk);
+ box(15,1.7,2.6,0x92400e,IX,1.05,IZ-6.4,G);box(15.5,.28,3,0xfde68a,IX,2,IZ-6.4,G);box(14.6,1.15,.16,theme.accent,IX,.95,IZ-5.05,G);
+ const clerk=person(IX+3.4,IZ-8.4,theme.accent);scene.remove(clerk);clerk.position.set(IX+3.4,.55,IZ-8.4);G.add(clerk);
  const shelfC={cafe:0x92400e,tea:0xec4899,bakery:0xf59e0b,pharmacy:0x14b8a6,book:0x3b82f6,flower:0x22c55e,mart:0x0f766e,noodle:0xdc2626}[type]||0xf59e0b;
  [-10,10].forEach(o=>{for(let lv=0;lv<3;lv++){box(5.6,.22,1.7,0xb45309,IX+o,1.5+lv*1.8,IZ-9,G);
   for(let j=0;j<6;j++)box(.64,1,.85,[shelfC,0xfbbf24,0xf87171,0x4ade80][j%4],IX+o-2.25+j*.9,2.15+lv*1.8,IZ-9,G);}});
@@ -396,7 +405,7 @@ function buildInterior(name,type){if(interior)scene.remove(interior);interior=ne
   cyl(.55,.6,.7,0xffffff,IX-6,2.85,IZ-8.2,G);}
  const lamp=new THREE.PointLight(0xffc37a,1,40);lamp.position.set(IX,8,IZ);G.add(lamp);
  // ---- 店內細節加強 ----
- [[-8.5,'招牌紅燒\n牛肉麵 160','#dc2626'],[0,'清燉牛肉麵\n165','#0f766e'],[8.5,'黃金泡菜 45\n古早味紅茶 30','#d97706']].forEach(p=>{
+ theme.posters.map((p,i)=>[(i-1)*8.5,p[0],p[1]]).forEach(p=>{
   const c=document.createElement('canvas');c.width=512;c.height=330;const g=c.getContext('2d');g.fillStyle=p[2];g.fillRect(0,0,512,330);
   g.strokeStyle='#fff';g.lineWidth=12;g.strokeRect(16,16,480,298);g.fillStyle='#fff';g.font='900 66px "Noto Sans TC",sans-serif';g.textAlign='center';
   p[1].split('\n').forEach((t,i)=>g.fillText(t,256,138+i*88));
@@ -439,7 +448,7 @@ function buildInterior(name,type){if(interior)scene.remove(interior);interior=ne
  flame.scale.y=1.5;
 
  for(let x=-8;x<=8;x+=8){cyl(.06,.06,1.6,0x334155,IX+x,8.6,IZ,G);
-  sph(.55,new THREE.MeshStandardMaterial({color:0xef4444,emissive:0xdc2626,emissiveIntensity:.8}),IX+x,7.6,IZ,G);}
+  sph(.38,new THREE.MeshStandardMaterial({color:theme.accent,emissive:theme.accent,emissiveIntensity:.75}),IX+x,8.15,IZ,G);}
 }
 function goInside(name,type){buildInterior(name,type);returnPos=avatar.position.clone();
  avatar.position.set(IX,0,IZ+8);follow=false;setView(0,.34,18,new THREE.Vector3(IX,2.6,IZ-3));
